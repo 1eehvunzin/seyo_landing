@@ -1,0 +1,3 @@
+{
+  "redirects": [{ "source": "/news", "destination": "/news/", "permanent": false }]
+}
