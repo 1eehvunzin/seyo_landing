@@ -243,7 +243,7 @@
 
   <img class="a" id="Mmark" src="assets/img/say-it-seyo-mark.png" alt="" style="left:285px;top:70px;width:1350px">
   <div class="a big m" id="M1" style="top:720px;font-size:44px;font-weight:500;white-space:nowrap">누구나 자신만의 소프트웨어를 만날 수 있도록.</div>
-  <div class="a" id="Mcta" style="left:0;right:0;top:818px;display:flex;justify-content:center"><div class="pill" style="padding:12px 26px;font-size:22px">@sayitseyo</div></div>
+  <div class="a" id="Mcta" style="transform-origin:50% 0;left:0;right:0;top:818px;display:flex;justify-content:center"><div class="pill" style="padding:12px 26px;font-size:22px">@sayitseyo</div></div>
 </div>
 </div>
 <div class="bar" id="bar"></div>
@@ -532,7 +532,9 @@
 
     show($('Mmark'), 48.8, T, .8, .6, i => `scale(${lerp(.96, 1, i)})`);
     say($('M1'), 49.8, T, .7, .6);
-    show($('Mcta'), 50.6, T, .5, .6, i => `translateY(${(1 - i) * 14}px)`);
+    // on the landing this pill is a real link: keep it at least 38px tall on any screen
+    const grow = SCROLL ? Math.max(1, 38 / ($('Mcta').offsetHeight * S)) : 1;
+    show($('Mcta'), 50.6, T, .5, .6, i => `translateY(${(1 - i) * 14 + (grow - 1) * 14}px) scale(${grow})`);
 
     $('bar').style.width = (t / T * 100) + '%';
   }
