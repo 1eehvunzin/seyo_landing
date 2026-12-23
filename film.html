@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Say it, seyo.. — 브랜드 필름</title>
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <style>
+    @font-face {
+      font-family: "Pretendard Variable";
+      src: url("assets/fonts/PretendardVariable.woff2") format("woff2-variations"), url("assets/fonts/PretendardVariable.woff2") format("woff2");
+      font-weight: 45 920; font-style: normal; font-display: block;
+    }
+    :root { --ink:#1D1D1F; --ink2:#424245; --sub:#6E6E73; --muted:#86868B; --faint:#AEAEB2; --line:#E5E5EA; --fill:#F5F5F7; --gray:#626265; --blue:#CFE2F6; --blueS:#EEF4FB; --pink:#F8D7E2; --pinkS:#FCEDF2; --butter:#F6F1CC; --dot:#9DBFEA; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: #fff; overflow: hidden; }
+    body { font-family: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", "Apple Color Emoji", "Segoe UI Emoji", sans-serif; color: var(--ink); letter-spacing: -0.02em; word-break: keep-all; -webkit-font-smoothing: antialiased; }
+    .view { position: fixed; inset: 0; cursor: pointer; background: #fff; }
+    .stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden; background: #fff; }
+    .a { position: absolute; opacity: 0; visibility: hidden; will-change: opacity, transform, filter; }
+    canvas#dots { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+
+    /* big type — the voice of the film */
+    .big { left: 0; right: 0; text-align: center; font-weight: 700; font-size: 150px; line-height: 1.12; letter-spacing: -0.055em; white-space: nowrap; }
+    .big.m { font-size: 112px; }
+    .big .g { color: var(--faint); }
+    .side { left: 1000px; width: 820px; font-weight: 700; font-size: 104px; line-height: 1.16; letter-spacing: -0.05em; }
+    .side .g { color: var(--faint); }
+    .veil { inset: 0; background: rgba(255,255,255,.88); }
+
+    /* app thumbnails */
+    .thumb { position: relative; border-radius: 22px; overflow: hidden; padding: 22px; }
+    .thumb .t { font-size: 22px; font-weight: 700; letter-spacing: -0.03em; }
+    .thumb .r { display: flex; align-items: center; gap: 10px; height: 34px; border-top: 1.5px solid rgba(29,29,31,.08); font-size: 17px; color: var(--ink2); }
+    .thumb .r:first-of-type { margin-top: 12px; }
+    .thumb .c { width: 18px; height: 18px; border-radius: 6px; box-shadow: inset 0 0 0 2px rgba(29,29,31,.25); flex: none; }
+    .thumb .c.on { background: var(--ink); box-shadow: none; }
+    .thumb .cal { margin-top: 14px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .thumb .cal i { aspect-ratio: 1; border-radius: 6px; background: rgba(255,255,255,.7); }
+    .thumb .cal i.on { background: var(--ink); }
+    .thumb .bars { margin-top: 18px; display: flex; align-items: flex-end; gap: 10px; height: 110px; }
+    .thumb .bars i { flex: 1; border-radius: 8px 8px 3px 3px; background: rgba(29,29,31,.82); }
+    .thumb .big-n { margin-top: 10px; font-size: 64px; font-weight: 700; letter-spacing: -0.05em; }
+    .thumb .sm { font-size: 16px; color: var(--sub); }
+    .bg-pink { background: var(--pinkS); } .bg-blue { background: var(--blueS); } .bg-fill { background: var(--fill); } .bg-butter { background: #FBF8E4; } .bg-white { background: #fff; box-shadow: inset 0 0 0 2px var(--line); }
+
+    /* pin card (Pinterest-like) */
+    .pin { width: 300px; }
+    .pin .thumb { border-radius: 24px; }
+    .pin .meta { display: flex; align-items: center; gap: 10px; padding: 12px 6px 0; }
+    .pin .av { width: 30px; height: 30px; border-radius: 50%; flex: none; }
+    .pin .nm { font-size: 19px; font-weight: 650; }
+    .pin .hd { font-size: 15px; color: var(--muted); }
+    .pin .sv { margin-left: auto; font-size: 15px; color: var(--muted); display: flex; align-items: center; gap: 5px; }
+    .savebtn { position: absolute; right: 14px; top: 14px; padding: 12px 22px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 19px; font-weight: 650; }
+    .savebtn.done { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+
+    /* phone + chat */
+    .phone { width: 450px; height: 920px; }
+    .phone .bz { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .phone .scr { position: absolute; left: 24px; top: 23px; width: 402px; height: 874px; border-radius: 55px; overflow: hidden; background: #fff; }
+    .chat { position: absolute; inset: 74px 20px 34px; display: flex; flex-direction: column; gap: 14px; }
+    .chat .head { text-align: center; padding-bottom: 16px; border-bottom: 1.5px solid var(--line); margin-bottom: 6px; }
+    .chat .head b { display: block; font-size: 22px; } .chat .head span { font-size: 15px; color: var(--muted); }
+    .msg { display: flex; flex-direction: column; gap: 4px; align-self: flex-start; max-width: 84%; opacity: 0; }
+    .msg .who { font-size: 15px; color: var(--muted); padding-left: 6px; }
+    .msg .bub { padding: 14px 19px; border-radius: 24px; font-size: 23px; line-height: 1.38; background: var(--fill); }
+    .msg.me { align-self: flex-end; } .msg.me .bub { background: var(--ink); color: #fff; }
+    .msg .link { text-decoration: underline; text-underline-offset: 4px; }
+    .tdots { display: inline-flex; align-items: center; gap: .12em; margin-left: .2em; height: .5em; overflow: hidden; vertical-align: .05em; }
+    .tdots i { flex: none; width: .17em; height: .17em; border-radius: 50%; background: #9a9aa0; }
+    .shot { width: 210px; border-radius: 18px; overflow: hidden; box-shadow: inset 0 0 0 2px var(--line); }
+    .shot .thumb { border-radius: 0; padding: 14px 16px; }
+    .lcard { width: 300px; border-radius: 22px; overflow: hidden; box-shadow: inset 0 0 0 2px var(--line); background: #fff; }
+    .lcard .thumb { border-radius: 0; height: 150px; padding: 16px 18px; }
+    .lcard .lt { padding: 12px 16px 14px; } .lcard .lt b { display: block; font-size: 19px; } .lcard .lt span { display: flex; align-items: center; gap: 6px; font-size: 15px; color: var(--muted); margin-top: 3px; } .lcard .lt img { height: 13px; }
+
+    /* prompt box */
+    .prompt { left: 360px; width: 1200px; height: 104px; border-radius: 52px; box-shadow: inset 0 0 0 2.5px var(--ink); display: flex; align-items: center; padding: 0 22px 0 44px; font-size: 36px; background: #fff; }
+    .prompt .send { margin-left: auto; width: 64px; height: 64px; border-radius: 50%; background: var(--ink); display: grid; place-items: center; }
+    .prompt .send::after { content: ""; width: 16px; height: 16px; border-left: 4px solid #fff; border-top: 4px solid #fff; transform: translateY(4px) rotate(45deg); }
+    .caret { display: inline-block; width: 3px; height: 40px; background: var(--ink); margin-left: 3px; vertical-align: -6px; }
+
+    /* browser + error page */
+    .browser { left: 260px; top: 130px; width: 1400px; height: 820px; border-radius: 30px; background: #fff; box-shadow: inset 0 0 0 2.5px var(--line), 0 40px 120px rgba(29,29,31,.16); overflow: hidden; }
+    .browser .top { height: 80px; display: flex; align-items: center; gap: 24px; padding: 0 30px; background: var(--fill); border-bottom: 2px solid var(--line); }
+    .browser .lights { display: flex; gap: 11px; } .browser .lights i { width: 17px; height: 17px; border-radius: 50%; background: #D9D9DE; }
+    .browser .addr { flex: 1; height: 46px; border-radius: 14px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line); display: flex; align-items: center; padding: 0 20px; font-size: 24px; color: var(--ink2); }
+    .err { position: absolute; left: 230px; top: 250px; width: 900px; }
+    .err .ico { width: 84px; height: 100px; border-radius: 12px; box-shadow: inset 0 0 0 4px var(--muted); position: relative; }
+    .err .ico::before, .err .ico::after { content: ""; position: absolute; top: 34px; width: 10px; height: 10px; border-radius: 50%; background: var(--muted); }
+    .err .ico::before { left: 22px; } .err .ico::after { right: 22px; }
+    .err h4 { margin: 40px 0 14px; font-size: 48px; font-weight: 650; letter-spacing: -0.04em; }
+    .err p { margin: 0; font-size: 26px; color: var(--sub); line-height: 1.5; }
+    .err code { display: block; margin-top: 26px; font-family: inherit; font-size: 20px; color: var(--muted); letter-spacing: .02em; }
+
+    /* profile archive (Postype-like) */
+    .prof { left: 0; right: 0; top: 0; bottom: 0; }
+    .prof .hdr { position: absolute; left: 200px; top: 120px; display: flex; align-items: center; gap: 32px; }
+    .prof .pav { width: 132px; height: 132px; border-radius: 50%; background: var(--pink); display: grid; place-items: center; font-size: 56px; font-weight: 700; }
+    .prof .pn { font-size: 52px; font-weight: 700; letter-spacing: -0.04em; }
+    .prof .ps { margin-top: 6px; font-size: 24px; color: var(--sub); }
+    .shelf { position: absolute; left: 200px; top: 330px; display: grid; grid-template-columns: repeat(5, 280px); gap: 28px; }
+    .shelf .it .thumb { height: 230px; }
+    .shelf .it .d { margin-top: 12px; font-size: 17px; color: var(--muted); }
+    .shelf .it .n { font-size: 22px; font-weight: 650; margin-top: 2px; }
+
+    .dev { position: absolute; }
+    .dev > img { position: absolute; left: 0; top: 0; width: 100%; pointer-events: none; }
+    .dev .scr { position: absolute; overflow: hidden; background: #fff; }
+    #Nlap { width: 1000px; height: 659px; }
+    #Nlap .scr { left: 102.4px; top: 87.6px; width: 795.3px; height: 498.6px; border-radius: 6px 6px 0 0; }
+    #Ntab { width: 560px; height: 399px; }
+    #Ntab .scr { left: 23.3px; top: 22.5px; width: 513.3px; height: 353.8px; border-radius: 14px; }
+    .phone.sm { width: 250px; height: 511px; }
+    .phone.sm .scr { left: 13.3px; top: 12.8px; width: 223.3px; height: 485.6px; border-radius: 30.6px; }
+    #Nph .app { padding: 110px 30px 0; }
+    /* laptop: title top-left (above the iPad), list on the right (clear of it) */
+    #Nlap .app { display: grid; grid-template-columns: 290px 1fr; column-gap: 44px; align-content: start; padding: 56px 60px; }
+    #Nlap .app > .date { grid-column: 1; grid-row: 1; align-self: end; }
+    #Nlap .app > h3 { grid-column: 1; grid-row: 2; margin: 4px 0 0; }
+    #Nlap .app > .row { grid-column: 2; }
+    #Nlap .app > .row:nth-child(3) { grid-row: 1; } #Nlap .app > .row:nth-child(4) { grid-row: 2; }
+    #Nlap .app > .row:nth-child(5) { grid-row: 3; } #Nlap .app > .row:nth-child(6) { grid-row: 4; }
+    #Nlap .app > .sum { grid-column: 2; grid-row: 5; justify-self: start; }
+    #Nph .app .row { height: 78px; }
+    #Nph .app .sum { margin-top: 34px; }
+    .scaled { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+    .app { position: absolute; inset: 0; padding: 48px 60px; background: #fff; }
+    .app .date { font-size: 20px; color: var(--muted); }
+    .app h3 { margin: 6px 0 26px; font-size: 44px; font-weight: 650; letter-spacing: -0.04em; }
+    .app .row { display: flex; align-items: center; gap: 18px; height: 70px; border-top: 1.5px solid var(--line); font-size: 26px; }
+    .app .row em { margin-left: auto; font-style: normal; font-size: 20px; color: var(--muted); }
+    .chk { width: 34px; height: 34px; border-radius: 10px; box-shadow: inset 0 0 0 2.5px rgba(29,29,31,.25); display: grid; place-items: center; transition: background .25s; }
+    .chk.on { background: var(--ink); box-shadow: none; }
+    .chk.on::after { content: ""; width: 14px; height: 8px; border-left: 3px solid #fff; border-bottom: 3px solid #fff; transform: translateY(-2px) rotate(-45deg); }
+    .app .sum { margin-top: 26px; display: inline-flex; padding: 10px 18px; border-radius: 999px; background: var(--blue); font-size: 22px; font-weight: 600; }
+    .toast { left: 1000px; width: 700px; display: flex; align-items: center; gap: 20px; padding: 22px 28px; border-radius: 28px; background: #fff; box-shadow: inset 0 0 0 2px var(--line); }
+    .toast .av { width: 58px; height: 58px; border-radius: 50%; flex: none; display: grid; place-items: center; font-size: 24px; font-weight: 700; }
+    .toast b { display: block; font-size: 27px; font-weight: 650; letter-spacing: -0.03em; }
+    .toast span { font-size: 19px; color: var(--muted); }
+    .emo { font-size: 88px; line-height: 1; filter: drop-shadow(0 10px 18px rgba(29,29,31,.12)); }
+    .bstar { position: relative; z-index: -1; width: .7em; height: .7em; fill: #9DBFEA; vertical-align: .42em; margin-left: -.3em; }
+    .emj { display: inline-block; height: 1.15em; width: auto; vertical-align: -0.22em; }
+    .emo .emj { height: 1em; vertical-align: top; }
+    .pill { padding: 22px 44px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 32px; font-weight: 650; }
+    .touch { width: 70px; height: 70px; border-radius: 50%; background: rgba(29,29,31,.16); box-shadow: 0 0 0 3px rgba(29,29,31,.35); }
+
+    .bar { position: fixed; left: 0; bottom: 0; height: 3px; background: var(--ink); opacity: .18; }
+    body.embed .bar { display: none; }
+  </style>
+</head>
+<body>
+<div class="view" id="view">
+<div class="stage" id="stage">
+  <canvas id="dots" width="1920" height="1080"></canvas>
+
+  <!-- A · 누구나 / 만들 수 있는 / 세상. -->
+  <div class="a big" id="A0" style="top:290px;font-size:124px"><span id="A1" style="display:inline-block">누구나</span> <span id="A2" style="display:inline-block">만들 수 있는</span> <span id="A3" style="display:inline-block">세상</span></div>
+
+  <!-- C · prompt → app -->
+  <div class="a prompt" id="Cprompt" style="top:540px"><span id="Ctext"></span><span class="caret" id="Ccaret"></span><span class="send"></span></div>
+  <div class="a" id="Capp" style="left:660px;top:300px;width:600px;transform-origin:0 0;z-index:5"></div>
+
+  <!-- E · the real case: shared localhost -->
+  <div class="a phone" id="Ephone" style="left:735px;top:80px">
+    <div class="scr"><div class="chat" id="Echat">
+      <div class="head"><b>테니스 동아리 🎾</b><span>멤버 24</span></div>
+    </div></div>
+    <img class="bz" src="assets/img/iphone-17-pro.png" alt="">
+  </div>
+  <div class="a big" id="E0" style="top:478px;font-size:96px"><span id="E1" class="g" style="display:inline-block">그런데<span class="tdots" id="Edots"><i></i><i></i><i></i></span></span> <span id="E2" style="display:inline-block">아무도</span> <span id="E3" style="display:inline-block">못 쓴다</span> <span id="E4" class="g" style="display:inline-block">…?</span></div>
+
+  <!-- F · error page -->
+  <div class="a browser" id="Fbrowser">
+    <div class="top"><div class="lights"><i></i><i></i><i></i></div><div class="addr">localhost:3000</div></div>
+    <div class="err"><div class="ico"></div><h4>사이트에 연결할 수 없음</h4><p>localhost에서 연결을 거부했습니다.</p><code>ERR_CONNECTION_REFUSED</code></div>
+  </div>
+  <div class="a veil" id="Fveil"></div>
+  <div class="a big m" id="F1" style="top:430px">내 컴퓨터에서만<br>열리는 앱? 🫢</div>
+
+  <!-- G -->
+
+  <!-- I · upload → pin -->
+  <div class="a big m" id="I1" style="top:90px">이제는 세요로 공유하세요<svg class="bstar" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l2.9 6.6 7.1.6-5.4 4.7 1.7 7-6.3-3.8-6.3 3.8 1.7-7L2 8.7l7.1-.6z"/></svg></div>
+  <div class="a" id="Ifile" style="left:860px;top:420px;width:200px;height:250px;border-radius:24px;background:#fff;box-shadow:0 18px 44px rgba(0,0,0,.12),0 3px 10px rgba(0,0,0,.06);display:grid;place-items:end center;padding-bottom:30px;font-size:24px;font-weight:650"><span style="position:absolute;top:70px;left:0;right:0;text-align:center;font-size:52px;font-weight:700;color:var(--gray)">&lt;/&gt;</span>index.html</div>
+  <div class="a" id="Ipin" style="left:810px;top:340px"></div>
+
+  <!-- N · anywhere -->
+  <div class="a big m" id="N1" style="top:100px">노트북에서도,</div>
+  <div class="a big m" id="N2" style="top:100px">태블릿에서도,</div>
+  <div class="a big m" id="N3" style="top:100px">휴대폰에서도,</div>
+  <div class="a big m" id="N4" style="top:100px"><span class="g">어디서든,</span> 그대로 열리고,</div>
+  <div class="a dev" id="Nlap" style="left:460px;top:241px"><div class="scr"><div class="scaled" data-dev="0" style="width:900px;height:564px;transform:scale(.8837)"></div></div><img src="assets/img/macbook-pro-16.png" alt=""></div>
+  <div class="a dev" id="Ntab" style="left:300px;top:501px"><div class="scr"><div class="scaled" data-dev="1" style="width:870px;height:600px;transform:scale(.59)"></div></div><img src="assets/img/ipad-pro.png" alt=""></div>
+  <div class="a phone sm" id="Nph" style="left:1360px;top:389px"><div class="scr"><div class="scaled" data-dev="2" style="width:320px;height:696px;transform:scale(.6978)"></div></div><img class="bz" src="assets/img/iphone-17-pro.png" alt=""></div>
+  <div class="a touch" id="Ntouch"></div>
+
+  <!-- O · people use it -->
+  <div class="a" id="Oapp" style="left:240px;top:250px;width:620px"></div>
+  <div id="Otoasts"></div>
+  <div class="a emo" data-e="0" style="left:780px;top:600px">❤️</div>
+  <div class="a emo" data-e="1" style="left:300px;top:700px">👏</div>
+  <div class="a emo" data-e="2" style="left:820px;top:330px">🔥</div>
+  <div class="a emo" data-e="3" style="left:520px;top:780px">🥹</div>
+  <div class="a veil" id="Oveil"></div>
+  <div class="a big m" id="O1" style="top:150px"><span class="g">내가 만든 앱이,</span><br>누군가의 일상이 되고,</div>
+
+  <!-- J · board -->
+  <div class="a" id="Jboard" style="left:0;top:0;width:1920px;height:1080px"></div>
+  <div class="a" id="Jveil" style="left:0;right:0;top:0;height:1080px;background:linear-gradient(180deg,rgba(255,255,255,0) 12%,rgba(255,255,255,.97) 34%,rgba(255,255,255,.97) 66%,rgba(255,255,255,0) 88%)"></div>
+  <div class="a big m" id="J1" style="top:400px"><span class="g">다른 사람이 만든 앱도</span><br>써 보면서,</div>
+  <div class="a touch" id="Jtouch"></div>
+
+  <!-- K · this time it opens -->
+  <div class="a phone" id="Kphone" style="left:325px;top:80px">
+    <div class="scr"><div class="chat" id="Kchat">
+      <div class="head"><b>테니스 동아리 🎾</b><span>멤버 24</span></div>
+    </div></div>
+    <img class="bz" src="assets/img/iphone-17-pro.png" alt="">
+  </div>
+  <div class="a side" id="K1" style="top:420px"><span class="g">링크 하나로</span><br>공유하고,</div>
+
+  <!-- L · archive -->
+  <div class="a prof" id="Lprof">
+    <div class="hdr"><div class="pav">지</div><div><div class="pn">@jimin.makes</div><div class="ps">만든 앱 12 · 저장 1,284</div></div></div>
+    <div class="shelf" id="Lshelf"></div>
+  </div>
+  <div class="a" id="Lveil" style="left:0;right:0;top:560px;height:520px;background:linear-gradient(180deg,rgba(255,255,255,0),#fff 45%)"></div>
+  <div class="a big m" id="L1" style="top:790px"><span class="g">만든 것들은,</span> 차곡차곡 쌓여요.</div>
+
+  <!-- M · end -->
+  <!-- P · Say it, seyo -->
+  <div class="a big" id="P1" style="top:330px"><span class="g">말만 하세요</span><svg class="bstar" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l2.9 6.6 7.1.6-5.4 4.7 1.7 7-6.3-3.8-6.3 3.8 1.7-7L2 8.7l7.1-.6z"/></svg></div>
+  <div class="a big" id="P2" style="top:510px">세요가 할게요.</div>
+
+  <img class="a" id="Mmark" src="assets/img/say-it-seyo-mark.png" alt="" style="left:285px;top:70px;width:1350px">
+  <div class="a big m" id="M1" style="top:720px;font-size:44px;font-weight:500;white-space:nowrap">누구나 자신만의 소프트웨어를 만날 수 있도록.</div>
+  <div class="a" id="Mcta" style="left:0;right:0;top:818px;display:flex;justify-content:center"><div class="pill" style="padding:12px 26px;font-size:22px">@sayitseyo</div></div>
+</div>
+</div>
+<div class="bar" id="bar"></div>
+
+<script>
+(() => {
+  const T = 54.0;
+  const q = new URLSearchParams(location.search);
+  if (q.has('embed')) document.body.classList.add('embed');
+  const $ = id => document.getElementById(id);
+  const stage = $('stage');
+  let S = 1;
+  function fit() {
+    S = Math.min(innerWidth / 1920, innerHeight / 1080);
+    stage.style.transform = `translate(${(innerWidth - 1920 * S) / 2}px, ${(innerHeight - 1080 * S) / 2}px) scale(${S})`;
+  }
+  addEventListener('resize', fit); fit();
+
+  // ── building blocks ──
+  const thumb = (kind, bg, title, h, z = 1) => {
+    let inner = `<div class="t">${title}</div>`;
+    if (kind === 'list') inner += [['지민', 1], ['서연', 1], ['하준', 0], ['유나', 0]].map(([n, o]) => `<div class="r"><span class="c${o ? ' on' : ''}"></span>${n}</div>`).join('');
+    if (kind === 'cal') inner += `<div class="cal">${Array.from({ length: 21 }, (_, i) => `<i class="${[2, 3, 5, 8, 9, 12, 15, 16, 17].includes(i) ? 'on' : ''}"></i>`).join('')}</div>`;
+    if (kind === 'bars') inner += `<div class="bars">${[40, 70, 55, 90, 65, 80].map(v => `<i style="height:${v}%"></i>`).join('')}</div>`;
+    if (kind === 'num') inner += `<div class="big-n">D-12</div><div class="sm">기말고사까지</div>`;
+    if (kind === 'read') inner += `<div class="r">📕 데미안</div><div class="r">📗 아몬드</div><div class="r">📘 불편한 편의점</div>`;
+    return `<div class="thumb ${bg}" style="height:${h}px"><div style="zoom:${z}">${inner}</div></div>`;
+  };
+  const pin = (kind, bg, title, h, name, handle, av, saves, extra = '') =>
+    `<div class="pin" style="position:relative">${thumb(kind, bg, title, h)}${extra}<div class="meta"><span class="av" style="background:${av}"></span><div><div class="nm">${name}</div><div class="hd">${handle}</div></div><span class="sv">★ <b data-sv>${saves}</b></span></div></div>`;
+
+  // C app
+  $('Capp').innerHTML = `<div style="border-radius:30px;overflow:hidden;box-shadow:inset 0 0 0 2px var(--line)">${thumb('list', 'bg-pink', '동아리 회비', 470, 2.1)}</div>`;
+
+  // E chat — the real case
+  const eMsgs = [
+    ['me', `<div class="shot" id="Eshot">${thumb('list', 'bg-pink', '동아리 회비', 112)}</div>`, 4.8, true],   // the app card lands here
+    ['me', '회비 정리 앱 만들었다!! 🙌', 5.5],
+    ['me', '<span class="link">http://localhost:3000</span>', 6.4],
+    ['서연', '오 대박 보여줘 👀', 7.3],
+    ['하준', '링크 눌렀는데 안 열려…', 8.2],
+    ['유나', '나도 😂', 9.0],
+    ['서연', '그거 너 컴퓨터 주소 아냐?', 9.9],
+    ['me', '…', 10.7],
+  ];
+  const mk = (who, html) => `<div class="msg${who === 'me' ? ' me' : ''}">${who === 'me' ? '' : `<span class="who">${who}</span>`}<div class="bub">${html}</div></div>`;
+  $('Echat').insertAdjacentHTML('beforeend', eMsgs.map(([w, h, , raw]) => raw ? `<div class="msg me">${h}</div>` : mk(w, h)).join(''));
+  const eEls = [...$('Echat').querySelectorAll('.msg')];
+
+  // I pin + J board
+  const ourPin = saves => pin('list', 'bg-pink', '동아리 회비', 300, '동아리 회비', '@jimin.makes', 'var(--pink)', saves, '<span class="savebtn" data-save>저장</span>');
+  $('Ipin').innerHTML = ourPin(12);
+  const avs = ['var(--blue)', 'var(--pink)', '#E9E3C2', '#D9E8DF', 'var(--fill)'];
+  const pool = [['cal', 'bg-blue', '습관 체크', 260, '습관 체크', '@daily.min'], ['read', 'bg-butter', '독서 기록', 300, '독서 기록장', '@bookbook'], ['bars', 'bg-fill', '가계부', 280, '월간 가계부', '@save.u'],
+                ['num', 'bg-pink', '시험 D-day', 240, '시험 D-day', '@gongsta'], ['list', 'bg-white', '장보기', 290, '장보기 리스트', '@mom.kim'], ['cal', 'bg-pink', '운동 달력', 250, '운동 기록', '@run.jun'],
+                ['bars', 'bg-blue', '공부 시간', 300, '순공 시간', '@studywith'], ['read', 'bg-fill', '영화 기록', 280, '영화 로그', '@cine.log'], ['list', 'bg-blue', '여행 준비', 300, '여행 체크', '@trip.yu']];
+  let cols = '', pi = 0;
+  for (let c = 0; c < 5; c++) {
+    let y = [40, -60, 10, -90, 30][c], html = '';
+    for (let r = 0; r < 4; r++) {
+      if (c === 2 && r === 1) { html += `<div style="position:absolute;top:${y}px;transition:transform .3s" id="Jour">${ourPin(12)}</div>`; y += 300 + 92 + 26; continue; }
+      const [kk, b, tt, h, nm, hd] = pool[pi++ % pool.length];
+      html += `<div style="position:absolute;top:${y}px">${pin(kk, b, tt, h, nm, hd, avs[(c + r) % 5], 20 + ((c * 37 + r * 53) % 300))}</div>`;
+      y += h + 92 + 26;
+    }
+    cols += `<div style="position:absolute;left:${162 + c * 324}px;top:0;width:300px;height:2000px">${html}</div>`;
+  }
+  $('Jboard').innerHTML = `<div id="Jscroll" style="position:absolute;inset:0">${cols}</div>`;
+
+  // K chat
+  const kMsgs = [
+    ['me', `<div class="lcard">${thumb('list', 'bg-pink', '동아리 회비', 150)}<div class="lt"><b>동아리 회비</b><span><img src="assets/img/wordmark.svg" alt="seyo..">@jimin.makes</span></div></div>`, 27.1, true],
+    ['하준', '오 열린다!! 😮', 28.0],
+    ['유나', '나 벌써 저장함 ⭐', 28.7],
+    ['서연', '우리 과 회비도 이걸로 하자', 29.4],
+  ];
+  $('Kchat').insertAdjacentHTML('beforeend', kMsgs.map(([w, h, , raw]) => raw ? `<div class="msg me">${h}</div>` : mk(w, h)).join(''));
+  const kEls = [...$('Kchat').querySelectorAll('.msg')];
+
+  // L shelf
+  const shelf = [['list', 'bg-pink', '동아리 회비', '2026.12'], ['cal', 'bg-blue', '습관 체크', '2026.11'], ['num', 'bg-butter', '시험 D-day', '2026.10'], ['read', 'bg-fill', '독서 기록', '2026.08'], ['bars', 'bg-blue', '가계부', '2026.06'],
+                 ['cal', 'bg-pink', '운동 달력', '2026.05'], ['list', 'bg-white', '장보기', '2026.04'], ['bars', 'bg-fill', '공부 시간', '2026.03'], ['read', 'bg-blue', '영화 로그', '2026.02'], ['num', 'bg-pink', '여행 D-day', '2026.01']];
+  $('Lshelf').innerHTML = shelf.map(([kk, b, tt, d]) => `<div class="it">${thumb(kk, b, tt, 230)}<div class="d">${d}</div><div class="n">${tt}</div></div>`).join('');
+  const lEls = [...$('Lshelf').children];
+
+  // N devices: the same app everywhere
+  const people = [['지민', true], ['서연', true], ['하준', false], ['유나', false]];
+  const appHTML = () => `<div class="app"><div class="date">12월 22일 월요일</div><h3>동아리 회비</h3>${
+    people.map(([n, on]) => `<div class="row"><div class="chk${on ? ' on' : ''}" data-who="${n}"></div>${n}<em>10,000원</em></div>`).join('')
+  }<div class="sum" data-sum>4명 중 2명 냈어요</div></div>`;
+  document.querySelectorAll('[data-dev]').forEach(el => el.innerHTML = appHTML());
+
+  // O: our app + reactions
+  $('Oapp').innerHTML = `<div style="position:relative;height:640px;border-radius:34px;overflow:hidden;box-shadow:inset 0 0 0 2px var(--line)">${appHTML()}</div>`;
+  const toasts = [['하준', 'var(--blue)', '하준님이 회비를 냈어요 ✓', '방금', 32.0], ['유나', 'var(--pink)', '유나님이 회비를 냈어요 ✓', '방금', 32.8],
+                  ['서연', '#E9E3C2', '서연님이 내 앱을 저장했어요 ★', '1분 전', 33.6], ['민지', '#D9E8DF', '“이거 우리 스터디도 써도 돼? 🥹”', '민지 · 2분 전', 34.4],
+                  ['★', '#F3E3A8', '24명이 이 앱을 저장했어요', '오늘', 35.2]];
+  $('Otoasts').innerHTML = toasts.map(([a, c, b, sp], i) => `<div class="a toast" data-t="${i}" style="top:${220 + i * 128}px"><span class="av" style="background:${c}">${a}</span><div><b>${b}</b><span>${sp}</span></div></div>`).join('');
+  const tEls = [...document.querySelectorAll('[data-t]')];
+
+  // iOS emoji: swap emoji characters for Apple-style images
+  const EMO_RE = /(\u2764\ufe0f|\u2b50|\u{1f389}|\u{1f3be}|\u{1f440}|\u{1f44f}|\u{1f4d5}|\u{1f4d7}|\u{1f4d8}|\u{1f525}|\u{1f602}|\u{1f62e}|\u{1f64c}|\u{1f979}|\u{1fae2})/gu;
+  const code = e => [...e].map(c => c.codePointAt(0).toString(16)).join('-');
+  const emo = str => str.replace(EMO_RE, e => `<img class="emj" src="assets/emoji/${code(e)}.png" alt="${e}" onerror="if(!this.dataset.r){this.dataset.r=1;setTimeout(()=>this.src=this.src.split('?')[0]+'?r=1',300)}">`);
+  (() => {
+    const w = document.createTreeWalker(stage, NodeFilter.SHOW_TEXT), hits = [];
+    const has = new RegExp(EMO_RE.source, 'u');
+    while (w.nextNode()) if (has.test(w.currentNode.nodeValue)) hits.push(w.currentNode);
+    hits.forEach(n => { const tmp = document.createElement('span'); tmp.innerHTML = emo(n.nodeValue.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c])); n.replaceWith(...tmp.childNodes); });
+  })();
+  const setTxt = (el, v) => { if (el.dataset.v !== v) { el.dataset.v = v; el.innerHTML = emo(v); } };
+
+  // ── helpers ──
+  const cl = v => Math.max(0, Math.min(1, v));
+  const k = (t, a, b) => cl((t - a) / (b - a));
+  const eo = u => 1 - Math.pow(1 - u, 3);
+  const eio = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+  const lerp = (a, b, u) => a + (b - a) * u;
+  let t = 0;
+  function put(el, o, tf = '', blur = 0) {
+    el.style.opacity = o.toFixed(3);
+    el.style.visibility = o < .003 ? 'hidden' : 'visible';
+    el.style.transform = tf;
+    el.style.filter = blur > .05 ? `blur(${blur.toFixed(1)}px)` : '';
+  }
+  // Apple-style type: rise + unblur in, quick fade out
+  function say(el, a, b, dur = .55, out = .35) {
+    const i = eo(k(t, a, a + dur)), o = 1 - eio(k(t, b - out, b));
+    put(el, Math.min(i, o), `translateY(${(1 - i) * 40}px)`, (1 - i) * 14);
+  }
+  function show(el, a, b, din = .5, dout = .4, tf = () => '') {
+    const i = eo(k(t, a, a + din)), o = 1 - eio(k(t, b - dout, b));
+    put(el, Math.min(i, o), tf(i, o));
+  }
+
+  // halftone brand star
+  const starPath = new Path2D('M12 1.5l2.9 6.6 7.1.6-5.4 4.7 1.7 7-6.3-3.8-6.3 3.8 1.7-7L2 8.7l7.1-.6z');
+  const ctx = $('dots').getContext('2d'), probe = document.createElement('canvas').getContext('2d');
+  const STEP = .34, pts = [];
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let y = 0; y < 24; y += STEP) for (let x = 0; x < 24; x += STEP) {
+    if (!probe.isPointInPath(starPath, x, y)) continue;
+    const d = Math.hypot(x - 12, y - 12.6) / 11, a = rnd() * 6.283, r = 600 + rnd() * 800;
+    pts.push({ x: x - 12, y: y - 12.6, w: 1 - .45 * Math.min(1, d), sx: Math.cos(a) * r, sy: Math.sin(a) * r * .6, dl: rnd() * .4 });
+  }
+  function star(cx, cy, size, alpha, gather = 1) {
+    if (alpha <= 0) return;
+    const s = size / 24, base = s * STEP * .44;
+    ctx.fillStyle = '#9DBFEA';
+    for (const p of pts) {
+      const u = eo(cl((gather - p.dl) / .6));
+      ctx.globalAlpha = alpha * (.2 + .8 * u);
+      ctx.beginPath(); ctx.arc(cx + lerp(p.sx, p.x * s, u), cy + lerp(p.sy, p.y * s, u), base * p.w, 0, 6.283); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function render() {
+    ctx.clearRect(0, 0, 1920, 1080);
+
+    // A+C 0–5.0 · 누구나 만들 수 있는 세상 + the prompt, together
+    const hOut = eio(k(t, 3.0, 3.5));
+    put($('A0'), 1 - hOut, `translateY(${-50 * hOut}px)`);
+
+    // the prompt sits right under the line
+    const pr = '우리 동아리 회비 정리하는 앱 만들어줘';
+    const pIn = 1, pUp = eio(k(t, 3.0, 3.6));
+    put($('Cprompt'), Math.min(pIn, 1 - eio(k(t, 4.6, 5.0))), `translateY(${lerp((1 - pIn) * 30, 300, pUp)}px) scale(${lerp(1, .8, pUp)})`);
+    $('Ctext').textContent = pr.slice(0, Math.floor(pr.length * k(t, .2, 2.4)));
+    $('Ccaret').style.opacity = (t < 2.4) || (t < 3.0 && Math.floor(t * 2.5) % 2 === 0) ? 1 : 0;
+    // the finished app card is sent into the chat (flies to the first message)
+    {
+      const inU = eo(k(t, 3.3, 3.9)), fl = eio(k(t, 4.2, 4.8));
+      const sr = stage.getBoundingClientRect(), tr = $('Eshot').getBoundingClientRect();
+      const x = (tr.left - sr.left) / S, y = (tr.top - sr.top) / S, w = tr.width / S;
+      put($('Capp'), t < 4.8 ? inU : 0, `translate(${lerp(30 * (1 - inU), x - 660, fl)}px, ${lerp(50 * (1 - inU), y - 300, fl)}px) scale(${fl > 0 ? lerp(1, w / 600, fl) : lerp(.94, 1, inU)})`);
+    }
+
+    // E 4.9–14.8 · "그런데," → the chat → "아무도 못 쓴다 …?", then both halves close into one line
+    put($('Ephone'), t < 4.4 ? 0 : 1 - eio(k(t, 12.3, 12.7)), `translateY(${lerp(-1100, 0, eio(k(t, 4.4, 5.4)))}px)`);   // drops in from the top, carrying the card
+    eEls.forEach((el, i) => { const u = i === 0 ? +(t >= eMsgs[0][2]) : eo(k(t, eMsgs[i][2], eMsgs[i][2] + .3)); el.style.opacity = u; el.style.transform = `translateY(${(1 - u) * 14}px)`; });
+    const mid = id => $(id).offsetLeft + $(id).offsetWidth / 2;
+    const gL = $('E2').offsetLeft, gR = $('E4').offsetLeft + $('E4').offsetWidth;
+    const join = eio(k(t, 12.3, 13.0));
+    const d1 = lerp(367 - mid('E1'), 0, join);   // left of the phone → into the line
+    const dR = lerp(1552 - (gL + gR) / 2, 0, join);                              // right of the phone → into the line
+    put($('E0'), t < 5.1 ? 0 : 1 - k(t, 14.7, 14.8), `scale(${lerp(1, 1.3, join)})`);
+    // typing indicator after "그런데" while the chat runs; it folds away when the line joins
+    { const dots = $('Edots'); dots.style.maxWidth = `${(1 - join) * .9}em`; dots.style.marginLeft = `${(1 - join) * .2}em`; dots.style.opacity = 1 - join;
+      [...dots.children].forEach((d, i) => { const ph = Math.max(0, Math.sin((t * .8 - i * .15) * Math.PI * 2)); d.style.transform = `translateY(${-ph * .12}em)`; d.style.opacity = .35 + .65 * ph; }); }
+    put($('E1'), eo(k(t, 5.2, 5.6)), `translateX(${d1}px)`);
+    ['E2', 'E3', 'E4'].forEach((id, i) => put($(id), k(t, 11.2 + i * .35, 11.32 + i * .35), `translateX(${dR}px)`));
+
+    // F 14.1–18.4 · error page drops in from above and covers the chat
+    const drop = k(t, 14.1, 14.8), back = x => 1 + 2.2 * Math.pow(x - 1, 3) + 1.2 * Math.pow(x - 1, 2);
+    put($('Fbrowser'), t < 14.1 ? 0 : 1 - eio(k(t, 18.0, 18.4)), `translateY(${-1150 * (1 - back(drop))}px)`);
+    // white veil fades up, then the caption appears
+    show($('Fveil'), 15.3, 18.4, .5, .4);
+    say($('F1'), 15.6, 18.4);
+
+
+    // I 18.4–22.0 · upload → pin
+    say($('I1'), 18.2, 20.4);
+    const fly = eio(k(t, 18.35, 18.95));
+    show($('Ifile'), 18.3, 20.4, .15, .4, () => `translateY(${lerp(-320, 60, fly)}px) rotate(${lerp(-10, 0, fly)}deg) scale(${lerp(1, .9, k(t, 19.6, 20.4))})`);
+
+    // N 20.4–26.8 · anywhere
+    say($('N1'), 20.3, 21.6, .4, .2); say($('N2'), 21.6, 22.6, .4, .2); say($('N3'), 22.6, 23.8, .4, .2); say($('N4'), 23.8, 26.8);
+    [['Nlap', 20.3], ['Ntab', 21.6], ['Nph', 22.6]].forEach(([id, at]) => {
+      const u = eo(k(t, at, at + .6)), lit = t >= at && t < at + 1.3 ? 1 : 0;
+      put($(id), Math.min(u, 1 - eio(k(t, 26.4, 26.8))), `translateY(${(1 - u) * 60}px) scale(${1 + .03 * lit * Math.sin(Math.PI * k(t, at, at + 1.3))})`);
+    });
+    const tap = 24.8;
+    const tr = document.querySelector('#Nph [data-who="하준"]').getBoundingClientRect(), sr = stage.getBoundingClientRect();
+    const tx = (tr.left + tr.width / 2 - sr.left) / S, ty = (tr.top + tr.height / 2 - sr.top) / S;
+    put($('Ntouch'), Math.min(eo(k(t, 24.3, 24.6)), 1 - k(t, 25.2, 25.5)), `translate(${tx - 35}px, ${ty - 35}px) scale(${t > tap && t < tap + .25 ? .82 : 1})`);
+    document.querySelectorAll('[data-dev]').forEach(el => {
+      const on = t > tap + .1 + [0.6, 0.3, 0][+el.dataset.dev];
+      el.querySelector('[data-who="하준"]').classList.toggle('on', on);
+      el.querySelector('[data-sum]').textContent = on ? '4명 중 3명 냈어요' : '4명 중 2명 냈어요';
+    });
+
+    // K 26.8–31.2 · this time it opens
+    show($('Kphone'), 26.7, 31.2, .5, .4, i => `translateY(${(1 - i) * 80}px)`);
+    kEls.forEach((el, i) => { const u = eo(k(t, kMsgs[i][2], kMsgs[i][2] + .3)); el.style.opacity = u; el.style.transform = `translateY(${(1 - u) * 14}px)`; });
+    say($('K1'), 28.0, 31.2, .7);
+
+    // O 31.2–38.7 · people actually use it
+    const zm = eio(k(t, 35.8, 36.5));   // zoom into the two reactions that matter
+    show($('Oapp'), 30.9, 38.7, .6, .4, i => `translateY(${(1 - i) * 40}px)`);
+    $('Oapp').style.opacity = parseFloat($('Oapp').style.opacity || 0) * (1 - zm);
+    const oa = $('Oapp');
+    oa.querySelector('[data-who="하준"]').classList.toggle('on', t > 32.1);
+    oa.querySelector('[data-who="유나"]').classList.toggle('on', t > 32.9);
+    setTxt(oa.querySelector('[data-sum]'), t > 32.9 ? '4명 모두 냈어요 🎉' : t > 32.1 ? '4명 중 3명 냈어요' : '4명 중 2명 냈어요');
+    tEls.forEach((el, i) => { const at = toasts[i][4], u = eo(k(t, at, at + .45)), out = 1 - eio(k(t, 38.3, 38.7));
+      if (i < 3) put(el, Math.min(u, out, 1 - zm), `translateX(${(1 - u) * 60}px)`);
+      else put(el, Math.min(u, out), `translate(${(1 - u) * 60 - 390 * zm}px, ${[-110, -48][i - 3] * zm}px) scale(${1 + .5 * zm})`); });
+    document.querySelectorAll('[data-e]').forEach(el => { const at = [32.1, 32.9, 33.7, 34.5][+el.dataset.e], u = k(t, at, at + 1.6);
+      put(el, Math.min(eo(k(t, at, at + .25)), 1 - eio(k(t, at + 1.1, at + 1.6))), `translateY(${-140 * eo(u)}px) scale(${lerp(.4, 1, eo(k(t, at, at + .35)))}) rotate(${(+el.dataset.e % 2 ? 1 : -1) * 10 * u}deg)`); });
+    say($('O1'), 36.5, 38.7);
+
+    // J 38.7–42.7 · the board
+    show($('Jboard'), 38.6, 42.7, .5, .4);
+    const sy = lerp(80, -200, eio(k(t, 38.7, 42.7)));
+    $('Jscroll').style.transform = `translateY(${sy}px)`;
+    const our = $('Jour'), saved = t > 40.1, sb = our.querySelector('[data-save]');
+    sb.classList.toggle('done', saved); sb.textContent = saved ? '저장됨' : '저장';
+    our.querySelector('[data-sv]').textContent = saved ? 13 : 12;
+    our.style.transform = `scale(${t > 39.6 && t < 41.0 ? 1.06 : 1})`;
+    put($('Jtouch'), Math.min(eo(k(t, 39.5, 39.8)), 1 - k(t, 40.4, 40.7)), `translate(${162 + 2 * 324 + 300 - 90}px, ${10 + 240 + 92 + 26 + sy + 2}px) scale(${t > 40.0 && t < 40.2 ? .8 : 1})`);
+    show($('Jveil'), 40.6, 42.7, .5, .4);
+    say($('J1'), 40.8, 42.7);
+
+    // L 42.7–46.4 · archive
+    show($('Lprof'), 42.4, 46.4, .5, .4, () => `translateY(${lerp(30, -40, k(t, 42.7, 46.4))}px)`);
+    lEls.forEach((el, i) => { const u = eo(k(t, 42.9 + i * .08, 43.4 + i * .08)); el.style.opacity = u; el.style.transform = `translateY(${(1 - u) * 30}px)`; });
+    show($('Lveil'), 44.2, 46.4, .5, .4);
+    say($('L1'), 44.4, 46.4);
+
+    // M 48.8–54.0 · end
+    // P 46.3–49.0 · 말만 하세요★ 세요가 할게요.
+    say($('P1'), 46.3, 49.0); say($('P2'), 47.1, 49.0);
+
+    show($('Mmark'), 48.8, T, .8, .6, i => `scale(${lerp(.96, 1, i)})`);
+    say($('M1'), 49.8, T, .7, .6);
+    show($('Mcta'), 50.6, T, .5, .6, i => `translateY(${(1 - i) * 14}px)`);
+
+    $('bar').style.width = (t / T * 100) + '%';
+  }
+
+  // ── playback ──
+  t = parseFloat(q.get('t')) || 0;
+  let playing = !q.has('pause'), last = performance.now(), visible = true;
+  $('view').addEventListener('click', () => playing = !playing);
+  addEventListener('keydown', e => { if (e.code === 'Space') { playing = !playing; e.preventDefault(); } if (e.key === 'ArrowRight') t = (t + 2) % T; if (e.key === 'ArrowLeft') t = (t - 2 + T) % T; });
+  new IntersectionObserver(es => visible = es[0].isIntersecting).observe(stage);
+  window.seek = s => { t = s; render(); };
+  function frame(now) {
+    const dt = Math.min(.1, (now - last) / 1000); last = now;
+    if (playing && visible) t = (t + dt) % T;
+    render(); requestAnimationFrame(frame);
+  }
+  document.fonts.ready.then(() => requestAnimationFrame(frame));
+})();
+</script>
+</body>
+</html>
