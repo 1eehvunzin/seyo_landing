@@ -148,6 +148,13 @@
 
     .bar { position: fixed; left: 0; bottom: 0; height: 3px; background: var(--ink); opacity: .18; }
     body.embed .bar { display: none; }
+    /* scroll mode: the landing page drives the timeline, the stage bleeds past 16:9 */
+    body.scroll .bar { display: none; }
+    body.scroll .view { cursor: default; }
+    body.scroll .stage { overflow: visible; }
+    body.scroll .veil { inset: -1200px; }
+    /* anything that bleeds past the stage fades out under the hint */
+    body.scroll::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: 130px; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(255,255,255,0), #fff 45%); }
   </style>
 </head>
 <body>
@@ -248,8 +255,29 @@
   if (q.has('embed')) document.body.classList.add('embed');
   const $ = id => document.getElementById(id);
   const stage = $('stage');
+  let t = 0;
   let S = 1;
+  // scroll mode: ?scroll, time comes from the parent page instead of a clock
+  const SCROLL = q.has('scroll'), TOP = 60, FOOT = 76;   // room for the landing's fixed bar and its scroll hint
+  if (SCROLL) document.body.classList.add('scroll');
+  // camera for narrow screens: [time, center x, width that must stay in view]
+  const CAM = [[0, 960, 1280], [4.3, 960, 1280], [5.0, 960, 1920], [5.8, 960, 1920], [6.4, 960, 620], [11.0, 960, 620], [11.2, 960, 1920], [13.0, 960, 1920],
+               [14.1, 960, 1480], [20.3, 960, 1480], [26.4, 960, 1440], [26.9, 550, 620], [29.8, 550, 620], [30.3, 1070, 1620], [30.9, 1070, 1620], [31.4, 970, 1560],
+               [35.8, 970, 1560], [36.5, 960, 1300], [42.4, 960, 1300], [42.9, 960, 1620], [46.1, 960, 1620], [46.5, 960, 1200], [48.7, 960, 1200], [49.0, 960, 1480]];
+  function camera(at) {
+    let i = CAM.findIndex(c => c[0] > at);
+    if (i < 0) return CAM[CAM.length - 1].slice(1);
+    const a = CAM[i - 1], b = CAM[i], u = (at - a[0]) / (b[0] - a[0]), e = u * u * (3 - 2 * u);
+    return [a[1] + (b[1] - a[1]) * e, a[2] + (b[2] - a[2]) * e];
+  }
   function fit() {
+    if (SCROLL) {
+      const H = innerHeight - TOP - FOOT, [cx, w] = camera(t);
+      S = Math.min(innerWidth / w, H / 1080);
+      const half = innerWidth / S / 2, x = half >= 960 ? 960 : Math.max(half, Math.min(1920 - half, cx));
+      stage.style.transform = `translate(${innerWidth / 2 - x * S}px, ${TOP + (H - 1080 * S) / 2}px) scale(${S})`;
+      return;
+    }
     S = Math.min(innerWidth / 1920, innerHeight / 1080);
     stage.style.transform = `translate(${(innerWidth - 1920 * S) / 2}px, ${(innerHeight - 1080 * S) / 2}px) scale(${S})`;
   }
@@ -355,7 +383,6 @@
   const eo = u => 1 - Math.pow(1 - u, 3);
   const eio = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
   const lerp = (a, b, u) => a + (b - a) * u;
-  let t = 0;
   function put(el, o, tf = '', blur = 0) {
     el.style.opacity = o.toFixed(3);
     el.style.visibility = o < .003 ? 'hidden' : 'visible';
@@ -395,6 +422,8 @@
   }
 
   function render() {
+    const live = SCROLL ? performance.now() / 1000 : t;   // idle motion keeps going while a scene rests
+    if (SCROLL) fit();
     ctx.clearRect(0, 0, 1920, 1080);
 
     // A+C 0–5.0 · 누구나 만들 수 있는 세상 + the prompt, together
@@ -406,7 +435,7 @@
     const pIn = 1, pUp = eio(k(t, 3.0, 3.6));
     put($('Cprompt'), Math.min(pIn, 1 - eio(k(t, 4.6, 5.0))), `translateY(${lerp((1 - pIn) * 30, 300, pUp)}px) scale(${lerp(1, .8, pUp)})`);
     $('Ctext').textContent = pr.slice(0, Math.floor(pr.length * k(t, .2, 2.4)));
-    $('Ccaret').style.opacity = (t < 2.4) || (t < 3.0 && Math.floor(t * 2.5) % 2 === 0) ? 1 : 0;
+    $('Ccaret').style.opacity = (t < 2.4) || (t < 3.0 && Math.floor(live * 2.5) % 2 === 0) ? 1 : 0;
     // the finished app card is sent into the chat (flies to the first message)
     {
       const inU = eo(k(t, 3.3, 3.9)), fl = eio(k(t, 4.2, 4.8));
@@ -426,7 +455,7 @@
     put($('E0'), t < 5.1 ? 0 : 1 - k(t, 14.7, 14.8), `scale(${lerp(1, 1.3, join)})`);
     // typing indicator after "그런데" while the chat runs; it folds away when the line joins
     { const dots = $('Edots'); dots.style.maxWidth = `${(1 - join) * .9}em`; dots.style.marginLeft = `${(1 - join) * .2}em`; dots.style.opacity = 1 - join;
-      [...dots.children].forEach((d, i) => { const ph = Math.max(0, Math.sin((t * .8 - i * .15) * Math.PI * 2)); d.style.transform = `translateY(${-ph * .12}em)`; d.style.opacity = .35 + .65 * ph; }); }
+      [...dots.children].forEach((d, i) => { const ph = Math.max(0, Math.sin((live * .8 - i * .15) * Math.PI * 2)); d.style.transform = `translateY(${-ph * .12}em)`; d.style.opacity = .35 + .65 * ph; }); }
     put($('E1'), eo(k(t, 5.2, 5.6)), `translateX(${d1}px)`);
     ['E2', 'E3', 'E4'].forEach((id, i) => put($(id), k(t, 11.2 + i * .35, 11.32 + i * .35), `translateX(${dR}px)`));
 
@@ -506,6 +535,61 @@
     show($('Mcta'), 50.6, T, .5, .6, i => `translateY(${(1 - i) * 14}px)`);
 
     $('bar').style.width = (t / T * 100) + '%';
+  }
+
+  // ── scroll mode: scrolling turns the page, each scene then plays on its own clock ──
+  if (SCROLL) {
+    // [clean entry when jumped to, resting point, when the page may be turned]. Turning one page plays straight on from the previous resting point.
+    const SCENES = [[0, 2.95, 2.6], [3.5, 11.0, 11.0], [11.15, 14.0, 13.2], [14.1, 17.95, 17.0], [18.4, 19.95, 19.4], [20.4, 26.35, 25.8],
+                    [26.8, 30.75, 30.2], [31.2, 38.25, 37.4], [38.7, 42.25, 41.6], [42.75, 45.98, 45.4], [46.4, 48.6, 48.0], [49.0, 53.3, 51.2]];
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let cur = -1, raf = 0, prev = 0, fade = 0, told = -1, ff = 0, speed = 1;   // ff: fast-forward target speed, 0 = off
+    stage.style.transition = 'opacity .14s linear';
+    const step = now => {
+      const dt = Math.max(0, Math.min(.05, (now - prev) / 1000)); prev = now;
+      if (cur >= 0 && !fade) {
+        const tail = cur > 0 && t < SCENES[cur - 1][1];   // leftover of the previous scene: hurry through it
+        const left = SCENES[cur][1] - t;
+        if (ff < 0) ff = Math.max(5, left / .6);          // whatever is left goes by in well under a second or so
+        // speed up smoothly, ease back down before the scene comes to rest
+        speed = ff ? Math.min(speed + (ff - speed) * Math.min(1, dt * 12), 1.5 + left * 8) : tail ? 4 : 1;
+        t = Math.min(SCENES[cur][1], t + dt * speed);
+        if (t >= SCENES[cur][2] && told !== cur) { told = cur; parent.postMessage({ filmDone: cur }, '*'); }
+      }
+      render();
+      // keep ticking while something moves: the scene itself, the caret, the typing dots
+      raf = !fade && (cur < 0 || (t >= SCENES[cur][1] && cur > 1)) ? 0 : requestAnimationFrame(step);
+    };
+    const wake = () => { if (!raf) { prev = performance.now(); raf = requestAnimationFrame(step); } };
+    // dip to white, then land on time `to`
+    const cut = to => {
+      clearTimeout(fade); stage.style.opacity = 0;
+      fade = setTimeout(() => { fade = 0; t = to; stage.style.opacity = 1; wake(); }, 140);
+    };
+    const turn = i => {
+      if (i === cur) return;
+      const from = cur; cur = i; told = -1; ff = 0; speed = 1;
+      const [entry, rest] = SCENES[i];
+      if (from < 0 && i === 0) { if (still) t = rest; }
+      else if (still || i < from) cut(rest);                                            // going back: show it finished
+      else if (i === from + 1 && !fade && (from === 0 || SCENES[from][1] - t < 1)) { /* play straight on */ }
+      else cut(entry);
+      wake();
+    };
+    addEventListener('message', e => {
+      if (e.source !== parent || !e.data) return;
+      if (e.data.filmSkip && cur >= 0) {   // impatient scroll: fast-forward to the end of the scene
+        if (!ff) ff = -1;
+        wake(); return;
+      }
+      if (!Number.isFinite(e.data.film)) return;
+      const p = e.data.film;
+      if (p < 0) { if (cur > 0) turn(0); return; }   // section not reached yet
+      turn(Math.min(SCENES.length - 1, Math.floor(p * SCENES.length)));
+    });
+    addEventListener('resize', wake); addEventListener('load', wake);
+    document.fonts.ready.then(() => { wake(); parent.postMessage({ filmReady: true }, '*'); });
+    return;
   }
 
   // ── playback ──
