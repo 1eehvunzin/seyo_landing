@@ -24,6 +24,8 @@
   <link rel="icon" href="assets/img/icon-192.png" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="assets/img/icon-180.png">
   <link rel="preload" href="assets/fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <!-- every load, a refresh included, starts at the top with the film -->
+  <script>history.scrollRestoration = 'manual';</script>
   <style>
     @font-face {
       font-family: "Pretendard Variable";
@@ -51,9 +53,8 @@
 
     /* ── top bar ── */
     .bar { position: fixed; inset: 0 0 auto; z-index: 10; display: flex; justify-content: space-between; align-items: center;
-      padding: 18px clamp(20px, 4vw, 40px); background: rgba(255,255,255,.82); backdrop-filter: saturate(180%) blur(16px); -webkit-backdrop-filter: saturate(180%) blur(16px);
-      border-bottom: 1px solid transparent; transition: border-color .3s; }
-    .bar.on { border-bottom-color: var(--line); }
+      padding: 18px clamp(20px, 4vw, 40px); border-bottom: 1px solid transparent; transition: background .3s, border-color .3s; }
+    .bar.on { border-bottom-color: var(--line); background: rgba(255,255,255,.82); backdrop-filter: saturate(180%) blur(16px); -webkit-backdrop-filter: saturate(180%) blur(16px); }
     .bar img { height: 17px; width: auto; }
     .bar nav { display: flex; align-items: center; gap: 8px; }
     .bar .to-made { display: inline-flex; align-items: center; height: 38px; padding: 0 14px; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1px #C9C9CF; transition: box-shadow .2s, background .2s; }
@@ -61,9 +62,6 @@
     .bar .to-made img { height: 16px; }
     .bar a.cta-sm { display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 15px; border-radius: 999px; white-space: nowrap; font-size: 14px; font-weight: 600; text-decoration: none; background: var(--ink); color: #fff; transition: background .2s; }
     .bar a.cta-sm:hover { background: #000; }
-    /* the film's closing @sayitseyo pill: a real link laid exactly over it */
-    .pick { position: absolute; display: none; border-radius: 999px; }
-    .pick:hover { box-shadow: 0 0 0 4px rgba(29,29,31,.14); }
     .x { width: 1em; height: 1em; flex: none; fill: currentColor; }
 
     .sr { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
@@ -89,69 +87,175 @@
     .btn.ghost:hover { box-shadow: inset 0 0 0 1px var(--ink); }
 
     /* ── brand film ── */
-    /* pinned full screen; 12 scenes, 70vh of scroll turns one page */
-    .film { height: calc(12 * 70vh + 100vh); }
+    /* pinned full screen; 4 scenes, 70vh of scroll turns one page.
+       Once played, only the scroll distance folds away: the last frame stays as the first screen of the static page */
+    .film { height: calc(4 * 70vh + 100vh); }
     .film-frame { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: #fff; }
     .film-frame iframe { display: block; width: 100%; height: 100%; border: 0; pointer-events: none; }
 
+    .skip { display: inline-flex; align-items: center; gap: 6px; position: absolute; right: clamp(12px, 3vw, 32px); bottom: 36px; padding: 8px 14px; font: inherit; font-size: 14px; font-weight: 500; line-height: 1.6; color: var(--sub); background: none; border: 0; border-radius: 999px; cursor: pointer; }
+    .skip:hover { color: var(--ink); }
+    .skip svg { width: 9px; height: 10px; fill: currentColor; }
+    .folded .film { height: 100vh; height: 100svh; }
+    .folded #skip, html:not(.folded) #replay { display: none; }
+
+    /* ── below the film. White, nothing here holds the scroll ── */
+    .what { overflow: clip; outline: none; background: linear-gradient(#EDF4FD, #fff min(60vh, 560px)); }
+    .scene { position: relative; isolation: isolate; width: min(1360px, 100% - 48px); margin-inline: auto; padding: clamp(190px, 32svh, 320px) 0 clamp(40px, 7svh, 72px); text-align: center; }
+    .say { display: block; width: clamp(210px, min(27vw, 32svh), 380px); height: auto; margin: 0 auto; }
     /* ── made by seyo.. : one centred column. Title and phones share the first screen, the app follows close below ── */
-    .made { padding: clamp(104px, 15svh, 136px) 0 40px; text-align: center; }
+    .made { padding: 104px 0 40px; text-align: center; }
     .made .one { width: min(1000px, 100% - 48px); margin-inline: auto; }
 
-    .made h2 { margin: 0; font-weight: 700; font-size: clamp(30px, min(5vw, 8.4svh), 68px); line-height: 1.22; letter-spacing: -0.045em; }
+    .made h2 { margin: 0; font-weight: 700; font-size: clamp(30px, min(4.4vw, 7.2svh), 60px); line-height: 1.22; letter-spacing: -0.045em; }
     .made h2 .soft { color: var(--faint); }
     .made h2 img { display: inline-block; height: .84em; width: auto; vertical-align: -.21em; }
-    .made .lede { margin: clamp(14px, 2.4svh, 22px) 0 0; color: var(--ink2); font-size: clamp(16px, 1.4vw, 18px); line-height: 1.65; }
+    .made .lede { text-wrap: balance; margin: clamp(14px, 2.4svh, 22px) 0 0; color: var(--ink2); font-size: clamp(16px, 1.4vw, 18px); line-height: 1.65; }
 
-    .phones { display: flex; justify-content: center; gap: clamp(14px, 3vw, 44px); margin-top: clamp(32px, 5.5svh, 52px); }
+    /* Say it, seyo.. on one line, sizes and gap as in the brand asset (say-it-seyo-mark.png); --h: the wordmark's height */
+    .si { --h: .6em; position: relative; display: inline-block; width: calc(var(--h) * 8.436); height: var(--h); vertical-align: -.13em; }
+    .made h2 .si img { position: absolute; left: calc(var(--h) * 5.313); top: 0; height: var(--h); width: auto; opacity: .69; }
+    .made h2 .si img:first-child { left: 0; top: calc(var(--h) * -1.111); width: calc(var(--h) * 5.107); height: auto; opacity: 1; }
+
+    /* two panels share one place; the stage between them picks which shows */
+    .swap { display: grid; }
+    .panel { grid-area: 1 / 1; transition: opacity .35s, visibility .35s; }
+    .panel[inert] { opacity: 0; visibility: hidden; }
+
+    .stage { --at: 0; position: relative; display: grid; place-items: end center; margin-top: clamp(20px, 3.4svh, 36px); padding-bottom: 44px; overflow: clip; perspective: 1400px; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+    .stage:active { cursor: grabbing; }
+    .stage .light { position: absolute; inset: 0; background: linear-gradient(transparent, #DDD0F4 72%, transparent); opacity: calc(1 - var(--at)); transition: opacity .5s; }
+    .stage .seatlight { background: linear-gradient(transparent, #CFE2F6 72%, transparent); opacity: var(--at); }
+    .stage .disc { position: absolute; left: 50%; bottom: 0; width: min(620px, 116%); aspect-ratio: 6.4; translate: -50%; border: 1.5px solid #fff; border-radius: 50%; background: radial-gradient(closest-side, rgba(29, 29, 58, .32), transparent) 50% 46% / 56% 42% no-repeat, radial-gradient(closest-side, #fff, rgba(255, 255, 255, .5)); }
+    .stage .ph { --d: calc(var(--i) - var(--at)); --a: max(var(--d), -1 * var(--d)); --c: clamp(-1, var(--d), 1); grid-area: 1 / 1; width: auto; height: var(--ph); margin-top: 8px; transform: translateX(calc(var(--d) * var(--gap))) scale(calc(1 - .3 * min(var(--a), 1.4))) rotateY(calc(var(--c) * -28deg)); transform-origin: 50% 84%; opacity: calc(1 - .38 * var(--a) - .4 * max(0, var(--a) - 1)); z-index: calc(10 - var(--a)); transition: transform .6s cubic-bezier(.22, 1, .3, 1), opacity .5s; }
+    .show { --ph: clamp(380px, 100svh - 450px, 600px); --gap: clamp(460px, 46vw, 700px); position: relative; }
+    .facts { position: absolute; inset: 0 0 auto; z-index: 12; height: calc(var(--ph) + 8px); margin-top: clamp(20px, 3.4svh, 36px); pointer-events: none; }
+    .why { position: absolute; top: 50%; right: calc(50% + var(--ph) * .245 + 56px); width: 220px; margin: 0; padding: 0; list-style: none; translate: 0 -50%; display: grid; gap: 30px; text-align: right; line-height: 1.5; }
+    .why + .why { right: auto; left: calc(50% + var(--ph) * .245 + 56px); text-align: left; }
+    .why b { display: block; font-size: 19px; font-weight: 600; letter-spacing: -0.035em; } .why span { color: var(--sub); font-size: 15px; }
+    .nums b { font-size: 30px; line-height: 1.25; letter-spacing: -0.05em; }
+    .item .src { margin-top: 16px; color: var(--sub); font-size: 12px; line-height: 1.55; }
+    .stage.drag .ph, .stage.drag .light { transition: none; }
+    .stage div.sc { position: absolute; display: grid; place-items: center; background: #fff; }
+    .stage .ph div img { position: static; width: 80%; height: auto; }
+    .arr { position: absolute; z-index: 20; top: 74%; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .88); cursor: pointer; }
+    .arr[hidden], .arr b { display: none; }
+    .arr:hover { background: #fff; }
+    .arr svg { width: 22px; height: 22px; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .prev { left: max(12px, 50% - 460px); } .next { right: max(12px, 50% - 460px); }
+    .dots { display: flex; justify-content: center; gap: 7px; margin-top: 16px; }
+    .dots i { width: 6px; height: 6px; border-radius: 3px; background: var(--ink); opacity: .18; transition: width .3s, opacity .3s; } .dots i.on { width: 18px; opacity: 1; }
     .ph { position: relative; height: clamp(400px, 100svh - 350px, 640px); aspect-ratio: 450 / 920; }
     .ph img { position: absolute; }
     .ph .sc { left: 5.33%; top: 2.5%; width: 89.34%; height: 95%; object-fit: cover; border-radius: 13.7% / 6.3%; }
     .ph .bz { inset: 0; width: 100%; height: 100%; max-width: none; }
 
-    .item { margin-top: clamp(44px, 7svh, 64px); }
+    .item { margin-top: clamp(28px, 4.4svh, 44px); }
+    .item .t { font-size: clamp(24px, 2.4vw, 30px); font-weight: 600; line-height: 1.3; letter-spacing: -0.045em; }
     .item h3 { margin: 0; line-height: 1; }
     .item h3 img { display: block; width: clamp(220px, 21vw, 290px); height: auto; margin: 0 auto; translate: 4.5%; }   /* the star hangs outside the centred name */
     .item > p { margin: 12px 0 0; color: var(--sub); font-size: 17px; }
     .item .go { margin-top: 24px; }
-    .why { margin: clamp(40px, 6.5svh, 56px) auto 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); max-width: 820px; font-size: 15px; line-height: 1.6; }
-    .why b { display: block; font-weight: 600; font-size: 16px; letter-spacing: -0.02em; }
-    .why span { color: var(--sub); }
     .made .proof { margin-top: clamp(32px, 5svh, 44px); font-size: 13px; line-height: 1.6; color: var(--muted); text-wrap: balance; }
-    .proof b { font-weight: 600; color: var(--ink2); }
-
-    footer small a { color: inherit; text-decoration: none; }
-    footer small a:hover { text-decoration: underline; }
-    footer { padding: 48px 0; text-align: center; }
-    footer small { color: var(--muted); font-size: 13px; }
 
     /* reveal */
     .rv { opacity: 0; transform: translateY(18px); transition: opacity .9s ease, transform .9s ease; }
     .rv.in { opacity: 1; transform: none; }
     .made .rv { transform: translateY(26px); transition: opacity 1.2s ease, transform 1.4s cubic-bezier(.22, 1, .36, 1); }
-    .made .ph.rv { transform: translateY(70px); }
     .made .rv.in { transform: none; }
-    .made .lede.rv, .made .ph.rv { transition-delay: .2s; }
-    .made .ph + .ph.rv { transition-delay: .4s; }
-    .why li:nth-child(2) { transition-delay: .15s; }
-    .why li:nth-child(3) { transition-delay: .3s; }
+    .made .lede.rv { transition-delay: .2s; }
+
+
+    /* ── the letter: drifts around the window until it is opened, then rests in the corner ── */
+    .mail { position: fixed; z-index: 20; left: 0; top: 0; width: 104px; height: 104px; padding: 0; border: 0; background: none; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; will-change: transform; }
+    html:not(.folded) .mail { display: none; }
+    .mail img { display: block; width: 84px; height: 84px; margin: 10px; filter: drop-shadow(0 3px 7px rgba(60, 70, 110, .28)); -webkit-user-drag: none; }
+    .mail i { position: absolute; right: 0; top: 4px; min-width: 30px; height: 30px; border-radius: 15px; background: #FF3B30; color: #fff; font: 600 17px/30px "Pretendard Variable", sans-serif; box-shadow: 0 2px 6px rgba(120, 20, 20, .25); }
+    .mail:active { cursor: grabbing; } .mail.read i { display: none; }
+
+    .letter { width: min(480px, 100% - 32px); max-width: none; max-height: calc(100dvh - 24px); margin: auto; padding: 0; border: 0; background: none; color: var(--ink); overflow: hidden auto; }
+    .letter::backdrop { background: rgba(225, 236, 250, .55); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); animation: fade .4s both; }
+    .paper { position: relative; perspective: 1400px; }
+    .turn { transform-origin: 50% 0; transform-style: preserve-3d; }
+    .p { padding: 26px clamp(24px, 7vw, 38px); background: #fff; backface-visibility: hidden; }
+    .p1 { padding-top: 44px; border-radius: 6px 6px 0 0; background: linear-gradient(#fff 60%, #F3F6FA); }
+    .p2 { background: linear-gradient(#FAFBFD, #fff 22%, #fff 70%, #F3F6FA); border-top: 1px solid #E6EBF1; }
+    .p3 { padding-bottom: 36px; border-top: 1px solid #E6EBF1; border-radius: 0 0 6px 6px; background: linear-gradient(#FAFBFD, #fff 30%); text-align: center; }
+    .p h2 { margin: 0; padding-right: 20px; font-size: clamp(24px, 6.4vw, 31px); font-weight: 700; line-height: 1.32; letter-spacing: -0.045em; text-wrap: balance; }
+    .p p, .p ul { margin: 0; line-height: 1.65; } .p p b { font-weight: 650; }
+    .p ul { margin-top: 14px; padding: 0 0 0 1.1em; color: var(--ink2); font-size: 16px; }
+    .p2 p + p { margin-top: 14px; }
+    .p3 p { text-align: left; margin-bottom: 20px; } .p3 .btn { width: 100%; padding-inline: 20px; white-space: nowrap; } .p3 .btn + .btn { margin-top: 8px; }
+    .p3 small { margin-left: auto; font-size: 13px; font-weight: 400; letter-spacing: 0; opacity: .72; }
+    .p3 .env { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+    .close { position: absolute; right: 10px; top: 10px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+    .close svg { width: 18px; height: 18px; fill: none; stroke: var(--sub); stroke-width: 1.8; stroke-linecap: round; }
+    .letter[open] .paper { animation: rise .5s cubic-bezier(.22, 1, .36, 1) both; }
+    .letter[open] .t2 { animation: unfold .65s .3s cubic-bezier(.3, .1, .2, 1) both; }
+    .letter[open] .t3 { animation: unfold .65s .75s cubic-bezier(.3, .1, .2, 1) both; }
+    @keyframes unfold { from { transform: rotateX(-178deg); } }
+    @keyframes rise { from { opacity: 0; transform: translateY(60px) scale(.8); } }
+    @keyframes fade { from { opacity: 0; } }
+
+    footer small a { color: inherit; text-decoration: none; }
+    footer small a:hover { text-decoration: underline; }
+    footer { padding: 48px 0 112px; text-align: center; }
+    footer small { color: var(--muted); font-size: 13px; }
 
     @media (prefers-reduced-motion: reduce) {
-      .rv, .made .rv, .made .ph.rv { opacity: 1; transform: none; transition: none; }
+      .rv, .made .rv { opacity: 1; transform: none; transition: none; }
+      .letter[open] .paper, .letter[open] .turn, .letter::backdrop { animation: none; }
+      .stage .ph, .stage .light, .panel, .dots i, .facts .why { transition: none; }
       .hint svg, .spin svg { animation: none; }
       html { scroll-behavior: auto; }
     }
 
+    @media (max-width: 999px) {
+      .si { margin-top: .5em; }
+      .show { --ph: clamp(360px, 100svh - 360px, 520px); --gap: clamp(150px, 27vw, 380px); }
+      .facts { position: static; width: min(560px, 100% - 40px); height: auto; margin: 40px auto 0; }
+      .why, .why + .why { position: static; width: auto; translate: none; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center; }
+      .two.two { grid-template-columns: 1fr 1fr; } .why + .why { margin-top: 30px; }
+      .why b { font-size: 15px; } .why span { display: block; font-size: 13px; text-wrap: balance; word-break: keep-all; }
+      .nums b { font-size: 22px; }
+      @media (max-width: 350px) { .why b { font-size: 13.5px; } .nums b { font-size: 19px; } .why span { font-size: 12px; } }
+    }
+
     @media (max-width: 760px) {
       body { font-size: 16px; }
+      .p3 .btn { padding-inline: 16px; } @media (max-width: 350px) { .p3 small { font-size: 11px; letter-spacing: -.03em; } }
       .made .one { width: min(520px, 100% - 48px); }
-      .made h2 { font-size: clamp(30px, 8.6vw, 52px); }
-      .ph { height: auto; width: min(230px, 50% - 7px); }
+      .made h2 { font-size: clamp(28px, 8vw, 48px); }
       .item > p { font-size: 16px; }
-      .why { grid-template-columns: 1fr; gap: 18px; }
+      .mail { width: 88px; height: 88px; } .mail img { width: 68px; height: 68px; }
+      .skip { right: 8px; padding: 8px 12px; }
       .bar a.cta-sm { padding: 0 12px; font-size: 13px; gap: 5px; }
       .bar .to-made { padding: 0 11px; } .bar .to-made img { height: 14px; }
       @media (max-width: 350px) { .bar { padding-inline: 14px; } .bar nav { gap: 6px; } .bar a.cta-sm { padding: 0 12px; } .bar .x { display: none; } }
+    }
+
+    /* wide: the whole section stands in one laptop screen, like a game's select screen. The next phones wait right beside
+       the picked one, and the words at both sides turn towards it and shrink into it */
+    @media (min-width: 1000px) {
+      .made { padding: clamp(88px, 12.5svh, 124px) 0 28px; }
+      .made .one { width: min(1240px, 100% - 48px); }
+      .made h2 { font-size: clamp(30px, min(3.8vw, 6svh), 52px); } .made h2 br { display: none; } .made h2 .soft { margin-right: .22em; }
+      .made .lede { margin-top: 8px; } .made .lede br { display: none; }
+      .show { --ph: clamp(280px, min(87.5svh - 254px, 40vw), 660px); --gap: clamp(440px, 45vw, 720px); }
+      .stage { margin-top: clamp(6px, 1.6svh, 18px); padding-bottom: 26px; } .facts { margin-top: clamp(6px, 1.6svh, 18px); }
+      .arr { display: flex; align-items: center; justify-content: center; gap: 4px; width: auto; height: 44px; padding: 0 16px; border-radius: 22px; box-shadow: 0 4px 18px rgba(60, 70, 110, .12); }
+      .arr b { display: block; font: 600 15px/1 "Pretendard Variable", sans-serif; letter-spacing: -.03em; color: var(--ink); } .arr svg { width: 18px; height: 18px; }
+      .prev { left: max(20px, 50% - var(--gap) - 64px); padding-left: 12px; } .next { right: max(20px, 50% - var(--gap) - 64px); padding-right: 12px; }
+      .dots { display: none; }
+      .item { display: grid; grid-template-columns: auto auto auto; justify-content: center; align-items: center; gap: 0 20px; margin-top: 14px; }
+      .item h3 img { width: 190px; translate: none; } .item .t { font-size: 24px; }
+      .item > p, .item .go { margin: 0; } .item .src { grid-column: 1 / -1; margin-top: 8px; }
+      .item .btn { padding-block: 10px; }
+      .facts .panel { perspective: 640px; perspective-origin: 50% 50%; }
+      .facts .why { width: 230px; grid-auto-rows: 1fr; gap: clamp(14px, var(--ph) * .07, 34px); right: calc(50% + var(--ph) * .245 + 34px); transform: rotateY(40deg); transform-origin: 100% 50%; transition: transform .7s cubic-bezier(.22, 1, .3, 1); }
+      .facts .why + .why { right: auto; left: calc(50% + var(--ph) * .245 + 34px); transform: rotateY(-40deg); transform-origin: 0 50%; }
+      .facts [inert] .why { transform: rotateY(75deg); } .facts [inert] .why + .why { transform: rotateY(-75deg); }
+      .facts .why b { font-size: 25px; line-height: 36px; white-space: nowrap; } .facts .why span { font-size: 16px; white-space: nowrap; } .facts .nums b { font-size: 32px; }
     }
   </style>
   <!-- Vercel Web Analytics -->
@@ -167,7 +271,7 @@
   <a href="#top" aria-label="seyo.. 처음으로"><img src="assets/img/wordmark.svg" alt="seyo.."></a>
   <nav>
     <a class="to-made" href="#made"><img src="assets/img/made-by-seyo.svg" width="200" height="30" alt="made by seyo.."></a>
-    <a class="cta-sm" href="https://x.com/sayitseyo" target="_blank" rel="noopener" data-cta="bar" aria-label="X에서 더 알아보기"><svg class="x" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.67l7.73-8.84L1.25 2.25h6.83l4.71 6.23zm-1.16 17.52h1.83L7.08 4.13H5.12z"/></svg>더 알아보기</a>
+    <a class="cta-sm" href="https://app.sayitseyo.kr" data-cta="bar-app">앱 써보기</a>
   </nav>
 </header>
 
@@ -176,40 +280,113 @@
 
   <!-- 브랜드 필름 -->
   <section class="film" id="film" aria-label="seyo 브랜드 필름">
-    <div class="film-frame"><iframe src="film.html?scroll" title="Say it, seyo.. 브랜드 필름" tabindex="-1"></iframe>
+    <div class="film-frame"><iframe title="Say it, seyo.. 브랜드 필름" tabindex="-1"></iframe>
       <div class="spin" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 1.5l2.9 6.6 7.1.6-5.4 4.7 1.7 7-6.3-3.8-6.3 3.8 1.7-7L2 8.7l7.1-.6z"/></svg></div>
-      <a class="pick" id="pick" href="https://x.com/sayitseyo" target="_blank" rel="noopener" data-cta="film" aria-label="X에서 @sayitseyo 보기"></a>
       <button class="hint" id="hint" type="button"><span>스크롤을 내려보세요</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v11M3.5 9L8 13.5 12.5 9"/></svg></button>
+      <button class="skip" id="skip" type="button">건너뛰기</button>
+      <button class="skip" id="replay" type="button"><svg viewBox="0 0 11 12" aria-hidden="true"><path d="M0 .8v10.4a.6.6 0 0 0 .9.5l9.3-5.2a.6.6 0 0 0 0-1L.9.3A.6.6 0 0 0 0 .8z"/></svg>다시보기</button>
     </div>
   </section>
 
-  <!-- made by seyo.. -->
-  <section class="made" id="made" aria-labelledby="made-h">
-    <div class="one">
-      <div class="head">
+  <!-- 기능 설명 -->
+  <section class="what" id="what" aria-label="세요가 하는 일" tabindex="-1">
+    <!-- made by seyo..: 세요가 직접 만든 앱 -->
+    <div class="made" id="made">
+    <div class="one swap">
+      <div class="panel" data-at="0">
         <h2 class="rv" id="made-h"><span class="soft">세요가 직접 만든 건,</span><br><img src="assets/img/made-by-seyo.svg" width="200" height="30" alt="made by seyo.."></h2>
-        <p class="lede rv">하나를 만들어도 매일 쓰고 싶을 만큼<br>다듬고, 그다음에 이름을 붙입니다.</p>
+        <p class="lede rv">하나를 만들어도 매일 쓰고 싶을 만큼 <br>다듬고, 그다음에 이름을 붙입니다.</p>
       </div>
-
-      <div class="phones">
-        <div class="ph rv"><img class="sc" src="assets/img/news-splash.png" width="804" height="1740" alt="뉴스 찾아주세요 시작 화면, 아래에 made by seyo.. 표시"><img class="bz" src="assets/img/iphone-17-pro.png" alt=""></div>
-        <div class="ph rv"><img class="sc" src="assets/img/news-topics.png" width="804" height="1748" alt="뉴스 찾아주세요에서 관심 주제를 고르는 화면"><img class="bz" src="assets/img/iphone-17-pro.png" alt=""></div>
+      <div class="panel" data-at="1" inert>
+        <h2><span class="soft">다음 자리는 당신의 앱,</span><br><span class="si"><img src="assets/img/sayit-dots.png" width="746" height="395" alt="Say it,"><img src="assets/img/wordmark.svg" alt="seyo.."></span></h2>
+        <p class="lede">당신이 만들고, 세요와 함께 내놓아요. <br>막힌 데가 있으면 같이 풀어요.</p>
       </div>
+    </div>
 
+    <div class="show">
+    <!-- 쇼룸: app.sayitseyo.kr 첫 화면과 같은 무대. 끌거나 화살표로 넘긴다 -->
+    <div class="stage rv" id="stage" role="group" aria-label="앱 넘겨 보기">
+      <i class="light"></i><i class="light seatlight"></i><i class="disc"></i>
+      <div class="ph" style="--i:-1" aria-hidden="true"><img class="sc" src="assets/img/news-splash.png" width="804" height="1740" alt="" draggable="false"><img class="bz" src="assets/img/iphone-17-pro.png" alt="" draggable="false"></div>
+      <div class="ph" style="--i:0"><img class="sc" src="assets/img/news-topics.png" width="804" height="1748" alt="뉴스 찾아주세요에서 관심 주제를 고르는 화면" draggable="false"><img class="bz" src="assets/img/iphone-17-pro.png" alt="" draggable="false"></div>
+      <div class="ph" style="--i:1"><div class="sc"><img src="assets/img/say-it-seyo-stack.webp" width="1025" height="963" alt="비어 있는 다음 자리, Say it, seyo.." draggable="false"></div><img class="bz" src="assets/img/iphone-17-pro.png" alt="" draggable="false"></div>
+      <div class="ph" style="--i:2" aria-hidden="true"><div class="sc"></div><img class="bz" src="assets/img/iphone-17-pro.png" alt="" draggable="false"></div>
+      <button class="arr prev" type="button" aria-label="메이드바이세요 보기" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><b>메이드바이세요</b></button>
+      <button class="arr next" type="button" aria-label="세이잇세요 보기"><b>세이잇세요</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <div class="dots" aria-hidden="true"><i></i><i></i></div>
+
+    <div class="one swap">
+      <div class="panel" data-at="0">
       <div class="item">
-        <h3 class="rv"><img src="assets/img/news-name.svg" width="500" height="80" alt="뉴스 찾아주세요"></h3>
-        <p class="rv">관심 주제를 고르면, 매일 읽을 뉴스를 찾아드려요.</p>
-        <p class="go rv"><a class="btn" href="/news/" data-cta="news">써보기</a></p>
-        <ul class="why">
-          <li class="rv"><b>가입 없이 바로</b><span>열면 바로 시작돼요</span></li>
-          <li class="rv"><b>기록은 내 기기에만</b><span>쓰던 브라우저에 남아요</span></li>
-          <li class="rv"><b>읽기는 원문에서</b><span>누르면 언론사로 이어져요</span></li>
-        </ul>
-        <p class="proof rv"><b>게시물 조회수 12만 회 · 방문자 약 7천 명 · 시작한 사용자 1천 명 이상</b><br>뉴스 찾아주세요 기준. X, Vercel, Google 애널리틱스, 2026년 12월 22일</p>
+          <h3><img src="assets/img/news-name.svg" width="500" height="80" alt="뉴스 찾아주세요"></h3>
+          <p>관심 주제를 고르면, 매일 읽을 뉴스를 찾아드려요.</p>
+          <p class="go"><a class="btn" href="/news/" data-cta="news">써보기</a></p>
+          <p class="src">뉴스 찾아주세요 기준. X, Vercel, Google 애널리틱스, 2026년 12월 25일</p>
+        </div>
       </div>
+      <div class="panel" data-at="1" inert>
+        <div class="item">
+          <h3 class="t">메이커 1기를 모집합니다</h3>
+          <p>직접 만든 앱을 같이 다듬고, 세상에 내놓아요.</p>
+          <p class="go"><button class="btn" type="button" data-letter data-cta="seat-apply">지원하기</button></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 넓은 화면에서는 폰 양옆, 좁은 화면에서는 아래에 -->
+    <div class="swap facts">
+      <div class="panel" data-at="0">
+        <ul class="why">
+          <li><b>가입 없이 바로</b><span>열면 바로 시작돼요</span></li>
+          <li><b>기록은 내 기기에만</b><span>쓰던 브라우저에 남아요</span></li>
+          <li><b>읽기는 원문에서</b><span>누르면 언론사로 이어져요</span></li>
+        </ul>
+        <ul class="why nums">
+          <li><b>19만 회</b><span>게시물 조회수</span></li>
+          <li><b>9천 명</b><span>누적 방문자</span></li>
+          <li><b>1천 명 이상</b><span>시작한 사용자</span></li>
+        </ul>
+      </div>
+      <div class="panel" data-at="1" inert>
+        <ul class="why two">
+          <li><b>아이디어만 있어도 OK</b><span>만들던 앱이면 더 좋아요</span></li>
+          <li><b>비용은 무료</b><span>대신 후기를 남겨주세요</span></li>
+        </ul>
+        <ul class="why two">
+          <li><b>2주 동안 같이</b><span>다듬고, 링크로 배포해요</span></li>
+          <li><b>같은 날 다 함께</b><span>세상에 내놓아요</span></li>
+        </ul>
+      </div>
+    </div>
+    </div>
+    </div>
+
+    <!-- 마무리 -->
+    <div class="scene rv" id="coach">
+      <img class="say" src="assets/img/say-it-seyo-stack.webp" width="1025" height="963" alt="Say it, seyo.." loading="lazy" decoding="async">
     </div>
   </section>
 </main>
+
+<!-- 메이커 1기 모집 편지: 위에서 뚝 떨어져 구르다가, 누르면 펼쳐진다. 모집이 끝나면 이 두 덩어리와 [data-letter] 버튼을 지우세요 -->
+<button class="mail" id="mail" type="button" data-letter data-cta="letter" aria-label="메이커 1기 모집 편지 열기"><img src="assets/emoji/1f48c.png" width="84" height="84" alt="" draggable="false"><i aria-hidden="true">1</i></button>
+<dialog class="letter" id="letter" aria-labelledby="letter-h">
+  <div class="paper">
+    <div class="p p1"><h2 id="letter-h">만들었는데 아무도 못 쓰고 있는 앱, 있으신가요?</h2></div>
+    <div class="turn t2">
+      <div class="p p2"><p>만드는 즐거움은 이미 아시잖아요.<br>이번엔 같이 만들고, 내놓는 것까지 해보자고요 !!</p>
+        <p><b>세이잇세요 메이커 1기를 모집합니다 !</b><br>2주 동안 같이 다듬고, 링크로 배포하고, 같은 날 세상에 내놓아요.</p>
+        <ul><li>직접 만든 앱이 있는 분 (아이디어만 있는 것도 OK)</li><li>비용 무료 (대신 후기를 남겨주세요)</li></ul></div>
+      <div class="turn t3">
+        <div class="p p3"><p>만든 앱 화면 한 장과 "왜 만들었는지" 한 줄을 보내주세요. DM도 이메일도 좋아요.</p>
+          <a class="btn" href="https://x.com/sayitseyo" target="_blank" rel="noopener" data-cta="letter-dm"><svg class="x" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.67l7.73-8.84L1.25 2.25h6.83l4.71 6.23zm-1.16 17.52h1.83L7.08 4.13H5.12z"/></svg>DM으로 지원<small>@sayitseyo</small></a>
+          <a class="btn" href="mailto:hunjin0208@gmail.com?subject=%EB%A9%94%EC%9D%B4%EC%BB%A4%201%EA%B8%B0%20%EC%A7%80%EC%9B%90" data-cta="letter-mail"><svg class="env" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5h18v13H3zM3 6.5l9 7 9-7"/></svg>이메일로 지원<small>hunjin0208@gmail.com</small></a></div>
+      </div>
+    </div>
+    <button class="close" type="button" aria-label="편지 닫기"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>
+  </div>
+</dialog>
 
 <footer>
   <div class="wrap">
@@ -225,65 +402,84 @@
     if (window.gtag) gtag('event', 'cta_click', { cta: a.dataset.cta });
   }));
 
-  // top bar line once scrolled
+  // top bar: clear over the full-screen film, frosted once the page scrolls on
   const bar = document.getElementById('bar');
-  addEventListener('scroll', () => bar.classList.toggle('on', scrollY > 8), { passive: true });
+  addEventListener('scroll', () => bar.classList.toggle('on', document.getElementById('film').getBoundingClientRect().bottom < innerHeight - 8), { passive: true });
 
   // brand film: scrolling turns the page, the film plays each scene by itself.
   // On first viewing the scroll can't leave a scene until it has finished. Scrolling while it plays
   // fast-forwards it to the end; the next, separate scroll turns the page.
   (() => {
-    const N = 12, sec = document.getElementById('film'), box = sec.firstElementChild, fr = sec.querySelector('iframe');
+    const N = 4, sec = document.getElementById('film'), box = sec.firstElementChild, fr = sec.querySelector('iframe');
     const hint = document.getElementById('hint');
+    const root = document.documentElement, what = document.getElementById('what');
+    let off = false;   // true while folded away: nothing below may touch the scroll
+    fr.src = 'film.html?scroll';
     let ready = false, free = false, done = 0, now = -1;   // done: last scene that may be left (the first one always may)
-    const pick = document.getElementById('pick');
-    const place = () => {
-      const on = now === N - 1 && document.body.classList.contains('ready');
-      pick.style.display = on ? 'block' : 'none';
-      if (!on) return;
-      const r = fr.contentDocument.querySelector('#Mcta .pill').getBoundingClientRect();
-      Object.assign(pick.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
-    };
     const top = () => sec.getBoundingClientRect().top + scrollY;
     const len = () => sec.offsetHeight - box.offsetHeight;
     let held = false, entered = 0, skipped = 0;   // held: just skipped, waiting for a new scroll gesture
     const limit = () => {
       const d = held ? Math.min(done, now - 1) : done;
-      return !ready || free || d >= N - 1 ? Infinity : Math.floor(top() + len() * (d + 2) / N) - 2;
+      return off || !ready || free || d >= N - 1 ? Infinity : Math.floor(top() + len() * (d + 2) / N) - 2;
     };
     // a deliberate push down (not the tail of the gesture that brought us here)
     const push = () => {
       const t = performance.now();
-      if (!ready || free || now < 1) return;
+      if (off || !ready || free || now < 1) return;
       if (held) { if (done >= now && t - skipped > 450) held = false; }
       else if (now > done && t - entered > 500) { held = true; skipped = t; fr.contentWindow.postMessage({ filmSkip: true }, '*'); }
     };
     const at = () => { const y = scrollY - top(); return y < -innerHeight * .35 ? -1 : Math.min(1, Math.max(0, y / (len() || 1))); };
     const send = () => {
+      if (off) return;
       if (free && scrollY < 2 && !leaping) free = false;   // back at the top: play it scene by scene again
       const max = limit();
       if (scrollY > max) scrollTo({ top: max, behavior: 'instant' });
       const p = at(), i = p < 0 ? -1 : Math.min(N - 1, Math.floor(p * N));
       if (i !== now) {
-        now = i; held = false; entered = performance.now(); document.body.classList.toggle('ready', i <= 0); place();
+        now = i; held = false; entered = performance.now(); document.body.classList.toggle('ready', i <= 0);
         if (i <= 0) hint.firstElementChild.textContent = '스크롤을 내려보세요';
       }
       if (fr.contentWindow) fr.contentWindow.postMessage({ film: p }, '*');
     };
     hint.addEventListener('click', () => {
       held = false;
-      if (now >= N - 1) document.getElementById('made').scrollIntoView();
+      if (off || now >= N - 1) { fold(true); what.scrollIntoView(); }
       else scrollTo({ top: top() + len() * (now + 1.5) / N, behavior: 'instant' });
+    });
+    // Once the last scene has played (or the film was passed by), take out the scroll distance and keep the frame:
+    // what is on screen doesn't move, the pinned film simply becomes the top of the page.
+    // Waits until the scroll has settled and no finger is down.
+    let settle = 0, touching = false;
+    const fold = skip => {
+      const y = what.getBoundingClientRect().top;
+      if (off || !skip && (touching || !(now === N - 1 && done >= N - 1) && y > 1)) return;
+      off = true; root.classList.add('folded'); fr.contentWindow.postMessage({ filmEnd: true }, '*');
+      hint.firstElementChild.textContent = '세요 더 알아보기'; document.body.classList.add('ready');
+      scrollBy({ top: what.getBoundingClientRect().top - y, behavior: 'instant' });
+    };
+    const later = () => { clearTimeout(settle); if (!off) settle = setTimeout(fold, 180, false); };
+    addEventListener('scroll', later, { passive: true });
+    addEventListener('touchstart', () => { touching = true; }, { passive: true });
+    ['touchend', 'touchcancel'].forEach(n => addEventListener(n, e => { touching = e.touches.length > 0; later(); }, { passive: true }));
+    document.getElementById('skip').addEventListener('click', () => {
+      fold(true); scrollTo({ top: 0, behavior: 'instant' }); hint.focus({ preventScroll: true });
+    });
+    document.getElementById('replay').addEventListener('click', () => {
+      off = ready = free = held = false; done = 0; now = -1;
+      root.classList.remove('folded'); fr.contentWindow.location.replace('film.html?scroll');   // a fresh load plays it from the first scene
+      scrollTo({ top: 0, behavior: 'instant' }); send();
     });
     // top bar link: skip the film and land on the section right away
     let leaping = false;
     document.querySelector('.to-made').addEventListener('click', e => {
       e.preventDefault(); free = leaping = true;
       document.getElementById('made').scrollIntoView({ behavior: 'instant' });
-      requestAnimationFrame(() => leaping = false);
+      requestAnimationFrame(() => leaping = false); later();
     });
     addEventListener('scroll', send, { passive: true });
-    addEventListener('resize', () => { send(); setTimeout(place, 120); });   // after the film has refitted itself
+    addEventListener('resize', () => { send(); });
     let lastT = 0, lastD = 0, touchY = 0, fresh = false;
     addEventListener('wheel', e => {
       if (e.deltaY <= 0 || e.ctrlKey) return;
@@ -298,22 +494,134 @@
     addEventListener('keydown', e => { if (!e.repeat && ['ArrowDown', 'PageDown', ' ', 'End'].includes(e.key) && !e.target.closest('a, button')) push(); });
     addEventListener('message', e => {
       if (e.source !== fr.contentWindow || !e.data) return;
+      if (off) { if (e.data.filmReady) fr.contentWindow.postMessage({ filmEnd: true }, '*'); return; }
       if (e.data.filmReady) { done = Math.max(done, at() >= 1 ? N - 1 : Math.floor(at() * N) - 1); ready = true; send(); }
       if (typeof e.data.filmDone === 'number') { if (!free) done = Math.max(done, e.data.filmDone); if (e.data.filmDone === now) {
-        hint.firstElementChild.textContent = now <= 0 ? '스크롤을 내려보세요' : now === N - 1 ? '세요가 만든 앱 보기' : '계속 내려보세요';
-        document.body.classList.add('ready'); place();
+        hint.firstElementChild.textContent = now <= 0 ? '스크롤을 내려보세요' : now === N - 1 ? '세요 더 알아보기' : '계속 내려보세요';
+        if (now === N - 1) later();
+        document.body.classList.add('ready');
       } }
     });
   })();
 
-  // reveal
-  const io = new IntersectionObserver(es => es.forEach(e => {
-    if (!e.isIntersecting) return;
-    e.target.classList.add('in');
-    io.unobserve(e.target);
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const seen = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); }
   }), { rootMargin: '0px 0px -8% 0px' });
-  document.querySelectorAll('.rv').forEach(el => io.observe(el));
+  document.querySelectorAll('.rv').forEach(el => seen.observe(el));
 
+  // the showroom in made by seyo..: 0 뉴스 찾아주세요, 1 the next maker's seat
+  {
+    const st = document.getElementById('stage'), last = 1;
+    const [prev, next] = st.querySelectorAll('.arr'), dots = document.querySelectorAll('.dots i');
+    let at = 0, from = null, moved = false;
+    const go = to => {
+      at = Math.max(0, Math.min(last, to));
+      st.style.setProperty('--at', at);
+      prev.hidden = at === 0; next.hidden = at === last;
+      document.querySelectorAll('.panel').forEach(p => { p.inert = +p.dataset.at !== at; });
+      dots.forEach((d, i) => d.classList.toggle('on', i === at));
+    };
+    prev.onclick = () => { go(at - 1); next.focus({ preventScroll: true }); };
+    next.onclick = () => { go(at + 1); prev.focus({ preventScroll: true }); };
+    st.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') go(at - 1); if (e.key === 'ArrowRight') go(at + 1); });
+    const gap = () => innerWidth > 999 ? Math.max(440, Math.min(720, innerWidth * .45)) : Math.max(150, Math.min(380, innerWidth * .27));   // --gap
+    st.addEventListener('pointerdown', e => { if (e.button || e.target.closest('.arr')) return; from = e.clientX; moved = false; });
+    addEventListener('pointermove', e => {
+      if (from === null) return;
+      const dx = e.clientX - from;
+      if (!moved && Math.abs(dx) < 6) return;
+      moved = true; st.classList.add('drag');
+      st.style.setProperty('--at', Math.max(-.25, Math.min(last + .25, at - dx / gap())));
+    });
+    const end = e => {
+      if (from === null) return;
+      const dx = e.clientX - from; from = null; st.classList.remove('drag');
+      if (moved) return go(e.type === 'pointerup' && Math.abs(dx) > 40 ? at - Math.sign(dx) : at);
+      const ph = e.type === 'pointerup' && document.elementsFromPoint(e.clientX, e.clientY).find(x => x.closest('.stage .ph'))?.closest('.ph');
+      if (ph) go(+ph.style.getPropertyValue('--i'));
+    };
+    addEventListener('pointerup', end); addEventListener('pointercancel', end);
+    go(0);
+  }
+
+  // the letter: drops in once the film is done, tumbles on the window's floor and walls, comes to rest upright.
+  // It can be picked up and thrown. A rigid box: every corner that touches a wall gets an impulse (bounce + friction)
+  (() => {
+    const mail = document.getElementById('mail'), letter = document.getElementById('letter'), root = document.documentElement;
+    const G = 2600, MU = .35;
+    let x, y, a, vx, vy, w, W, H, size, on = false, raf = 0, last = 0, still = 0, grab = null, read = false;
+    const put = () => { mail.style.transform = `translate(${x - size / 2}px, ${y - size / 2}px) rotate(${a}rad)`; };
+    const measure = () => { size = mail.offsetWidth; const k = mail.firstElementChild.offsetWidth; W = k * .97; H = k * .7; };
+    const homeX = () => root.clientWidth > 760 ? root.clientWidth * .8 : W / 2 + 22;   // clear of the buttons under the film
+    const wake = () => { still = 0; if (on && !calm && !raf) { last = performance.now(); raf = requestAnimationFrame(step); } };
+    const upright = () => Math.round(a / (2 * Math.PI)) * 2 * Math.PI - a;
+    const hit = (nx, ny, depth) => {      // depth(px, py): how far a point is past this wall
+      let most = 0;
+      for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
+        const c = Math.cos(a), s = Math.sin(a), rx = (sx * W * c - sy * H * s) / 2, ry = (sx * W * s + sy * H * c) / 2, d = depth(x + rx, y + ry);
+        if (d <= 0) continue;
+        most = Math.max(most, d);
+        const I = (W * W + H * H) / 12, vn = (vx - w * ry) * nx + (vy + w * rx) * ny;
+        if (vn >= 0) continue;
+        const rn = rx * ny - ry * nx, j = -(1 + (vn < -90 ? .42 : 0)) * vn / (1 + rn * rn / I);
+        vx += j * nx; vy += j * ny; w += rn * j / I;
+        const tx = -ny, ty = nx, rt = rx * ty - ry * tx, vt = (vx - w * ry) * tx + (vy + w * rx) * ty;
+        const f = Math.max(-MU * j, Math.min(MU * j, -vt / (1 + rt * rt / I)));
+        vx += f * tx; vy += f * ty; w += rt * f / I;
+      }
+      x += nx * most; y += ny * most;
+      return most > 0;
+    };
+    const step = now => {
+      raf = 0;
+      const dt = Math.min(.034, (now - last) / 1000); last = now;
+      if (!grab && !letter.open) {
+        const n = Math.max(1, Math.ceil(dt * 300)), h = dt / n;
+        let floor = false;
+        for (let i = 0; i < n; i++) {
+          vy += G * h; x += vx * h; y += vy * h; a += w * h; w *= 1 - .5 * h;
+          floor = hit(0, -1, (px, py) => py - innerHeight + 6) || floor;
+          hit(1, 0, px => -px); hit(-1, 0, px => px - root.clientWidth);
+        }
+        still = floor && Math.hypot(vx, vy) < 30 && Math.abs(w) < .4 ? still + dt : 0;
+        if (still > .25) {
+          const d = upright();
+          if (Math.abs(d) < .06) { a += d; vx = vy = w = 0; put(); return; }    // at rest
+          still = 0; vy = -G * .28; w = d / .56;                                // landed on its side or head: hop back up
+        }
+      }
+      put(); raf = requestAnimationFrame(step);
+    };
+    const drop = () => {
+      const shown = root.classList.contains('folded');
+      if (shown === on) return;
+      on = shown; if (!on) return;
+      measure(); x = homeX(); y = -H; a = -.5; vx = 40; vy = 0; w = 1.2;
+      if (calm) { a = 0; y = innerHeight - H / 2 - 6; }
+      put(); wake();
+    };
+    new MutationObserver(drop).observe(root, { attributeFilter: ['class'] }); drop();
+    addEventListener('resize', () => { if (!on) return; measure(); if (calm) { x = homeX(); y = innerHeight - H / 2 - 6; put(); } wake(); });
+
+    let moved = 0;
+    mail.addEventListener('pointerdown', e => { moved = 0; if (calm || e.button) return; mail.setPointerCapture(e.pointerId); grab = { x: e.clientX, y: e.clientY, t: e.timeStamp }; vx = vy = w = 0; wake(); });
+    mail.addEventListener('pointermove', e => {
+      if (!grab) return;
+      const dx = e.clientX - grab.x, dy = e.clientY - grab.y, t = Math.max(.004, (e.timeStamp - grab.t) / 1000), cap = v => Math.max(-2400, Math.min(2400, v));
+      moved += Math.hypot(dx, dy);
+      x = Math.max(W / 2, Math.min(root.clientWidth - W / 2, x + dx)); y = Math.min(innerHeight - H / 2 - 6, y + dy);
+      vx = cap(vx * .5 + dx / t * .5); vy = cap(vy * .5 + dy / t * .5); w = vx / 300;
+      grab = { x: e.clientX, y: e.clientY, t: e.timeStamp };
+    });
+    const release = e => { if (!grab) return; if (e.timeStamp - grab.t > 90) vx = vy = w = 0; grab = null; wake(); };
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => mail.addEventListener(n, release));
+    mail.addEventListener('click', e => { if (moved > 8 && e.detail) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);   // a throw is not a press
+
+    document.querySelectorAll('[data-letter]').forEach(b => b.addEventListener('click', () => letter.showModal()));
+    letter.addEventListener('click', e => { if (e.target === letter || e.target.closest('.close')) letter.close(); });
+    letter.addEventListener('close', () => { if (!read) { read = true; mail.classList.add('read'); } wake(); });
+  })();
 </script>
 </body>
 </html>

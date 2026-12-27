@@ -1,3 +1,6 @@
 {
-  "redirects": [{ "source": "/news", "destination": "/news/", "permanent": false }]
+  "redirects": [
+    { "source": "/news", "destination": "/news/", "permanent": false },
+    { "source": "/yeonha", "destination": "/yeonha/", "permanent": false }
+  ]
 }

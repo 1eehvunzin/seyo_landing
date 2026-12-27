@@ -140,6 +140,7 @@
     .toast b { display: block; font-size: 27px; font-weight: 650; letter-spacing: -0.03em; }
     .toast span { font-size: 19px; color: var(--muted); }
     .emo { font-size: 88px; line-height: 1; filter: drop-shadow(0 10px 18px rgba(29,29,31,.12)); }
+    /* "세요" with the soft sky star behind it, same proportions as SeyoWord in the app. Only for a few headline endings */
     .bstar { position: relative; z-index: -1; width: .7em; height: .7em; fill: #9DBFEA; vertical-align: .42em; margin-left: -.3em; }
     .emj { display: inline-block; height: 1.15em; width: auto; vertical-align: -0.22em; }
     .emo .emj { height: 1em; vertical-align: top; }
@@ -150,15 +151,26 @@
     body.embed .bar { display: none; }
     /* scroll mode: the landing page drives the timeline, the stage bleeds past 16:9 */
     body.scroll .bar { display: none; }
+    /* the 54s film keeps its small star */
+    body.scroll #I1 .bstar { display: none; }
+    body.scroll .film54, body:not(.scroll) .land { display: none; }
+    body.rest .a { will-change: auto; }
     body.scroll .view { cursor: default; }
-    body.scroll .stage { overflow: visible; }
+    body.scroll .stage { overflow: visible; background: none; }
+    /* the landing's closing frame stays as the page's first screen: the sky of the section below comes up behind it */
+    .sky { position: absolute; inset: 0; overflow: hidden; opacity: 0; background: linear-gradient(#fff 8%, #F6FAFF 45%, #EDF4FD); }
+    .sky svg { position: absolute; width: max(46vw, 340px); aspect-ratio: 1; filter: blur(34px); }
+    .sky .s1 { right: -7%; bottom: -4%; fill: #C3DCF8; rotate: 12deg; }
+    .sky .s2 { left: -10%; top: 24%; fill: #FBDDE7; rotate: -14deg; }
+    #N5 { font-size: 46px; font-weight: 500; letter-spacing: -0.035em; color: var(--ink2); }
     body.scroll .veil { inset: -1200px; }
     /* anything that bleeds past the stage fades out under the hint */
-    body.scroll::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: 130px; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(255,255,255,0), #fff 45%); }
+    body.scroll::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: 130px; z-index: 1; pointer-events: none; opacity: calc(1 - var(--sky, 0)); background: linear-gradient(180deg, rgba(255,255,255,0), #fff 45%); }
   </style>
 </head>
 <body>
 <div class="view" id="view">
+<div class="sky" id="sky" aria-hidden="true"><svg class="s1" viewBox="0 0 24 24"><path d="M12 1.5l2.9 6.6 7.1.6-5.4 4.7 1.7 7-6.3-3.8-6.3 3.8 1.7-7L2 8.7l7.1-.6z"/></svg><svg class="s2" viewBox="0 0 24 24"><path d="M12 1.5l2.9 6.6 7.1.6-5.4 4.7 1.7 7-6.3-3.8-6.3 3.8 1.7-7L2 8.7l7.1-.6z"/></svg></div>
 <div class="stage" id="stage">
   <canvas id="dots" width="1920" height="1080"></canvas>
 
@@ -189,7 +201,7 @@
   <!-- G -->
 
   <!-- I · upload → pin -->
-  <div class="a big m" id="I1" style="top:90px">이제는 세요로 공유하세요<svg class="bstar" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l2.9 6.6 7.1.6-5.4 4.7 1.7 7-6.3-3.8-6.3 3.8 1.7-7L2 8.7l7.1-.6z"/></svg></div>
+  <div class="a big m" id="I1" style="top:90px"><span class="film54">이제는 세요로 공유하</span><span class="film54">세요</span><span class="land">나만 쓰던 앱을, 모두의 앱으로</span><svg class="bstar" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l2.9 6.6 7.1.6-5.4 4.7 1.7 7-6.3-3.8-6.3 3.8 1.7-7L2 8.7l7.1-.6z"/></svg></div>
   <div class="a" id="Ifile" style="left:860px;top:420px;width:200px;height:250px;border-radius:24px;background:#fff;box-shadow:0 18px 44px rgba(0,0,0,.12),0 3px 10px rgba(0,0,0,.06);display:grid;place-items:end center;padding-bottom:30px;font-size:24px;font-weight:650"><span style="position:absolute;top:70px;left:0;right:0;text-align:center;font-size:52px;font-weight:700;color:var(--gray)">&lt;/&gt;</span>index.html</div>
   <div class="a" id="Ipin" style="left:810px;top:340px"></div>
 
@@ -198,6 +210,7 @@
   <div class="a big m" id="N2" style="top:100px">태블릿에서도,</div>
   <div class="a big m" id="N3" style="top:100px">휴대폰에서도,</div>
   <div class="a big m" id="N4" style="top:100px"><span class="g">어디서든,</span> 그대로 열리고,</div>
+  <div class="a big m" id="N5" style="top:180px">지금 바로 세요에게 말하세요</div>
   <div class="a dev" id="Nlap" style="left:460px;top:241px"><div class="scr"><div class="scaled" data-dev="0" style="width:900px;height:564px;transform:scale(.8837)"></div></div><img src="assets/img/macbook-pro-16.png" alt=""></div>
   <div class="a dev" id="Ntab" style="left:300px;top:501px"><div class="scr"><div class="scaled" data-dev="1" style="width:870px;height:600px;transform:scale(.59)"></div></div><img src="assets/img/ipad-pro.png" alt=""></div>
   <div class="a phone sm" id="Nph" style="left:1360px;top:389px"><div class="scr"><div class="scaled" data-dev="2" style="width:320px;height:696px;transform:scale(.6978)"></div></div><img class="bz" src="assets/img/iphone-17-pro.png" alt=""></div>
@@ -217,10 +230,11 @@
   <div class="a" id="Jboard" style="left:0;top:0;width:1920px;height:1080px"></div>
   <div class="a" id="Jveil" style="left:0;right:0;top:0;height:1080px;background:linear-gradient(180deg,rgba(255,255,255,0) 12%,rgba(255,255,255,.97) 34%,rgba(255,255,255,.97) 66%,rgba(255,255,255,0) 88%)"></div>
   <div class="a big m" id="J1" style="top:400px"><span class="g">다른 사람이 만든 앱도</span><br>써 보면서,</div>
+
   <div class="a touch" id="Jtouch"></div>
 
   <!-- K · this time it opens -->
-  <div class="a phone" id="Kphone" style="left:325px;top:80px">
+  <div class="a phone" id="Kphone" style="left:325px;top:80px;transform-origin:0 0">
     <div class="scr"><div class="chat" id="Kchat">
       <div class="head"><b>테니스 동아리 🎾</b><span>멤버 24</span></div>
     </div></div>
@@ -306,7 +320,7 @@
     ['me', '<span class="link">http://localhost:3000</span>', 6.4],
     ['서연', '오 대박 보여줘 👀', 7.3],
     ['하준', '링크 눌렀는데 안 열려…', 8.2],
-    ['유나', '나도 😂', 9.0],
+    ['유나', SCROLL ? '근데 AI 티 난다 ㅋㅋ' : '나도 😂', 9.0],
     ['서연', '그거 너 컴퓨터 주소 아냐?', 9.9],
     ['me', '…', 10.7],
   ];
@@ -466,15 +480,34 @@
     show($('Fveil'), 15.3, 18.4, .5, .4);
     say($('F1'), 15.6, 18.4);
 
-
     // I 18.4–22.0 · upload → pin
-    say($('I1'), 18.2, 20.4);
+    // On the landing upload and devices are one shot: the file hangs under the line, drops, and where it lands (HIT) it opens up into the laptop.
+    const HIT = 19.6;
+    if (SCROLL) {
+      // nothing is swapped out from here on: the line moves up, its subline, the devices and the sky join it, and that is the finished first screen
+      const small = Math.max(46, 16 / S), up = eio(k(t, HIT, HIT + .55)), i = eo(k(t, 18.2, 18.75)), out = 1 - eio(k(t, 26.4, 26.8));
+      put($('I1'), Math.min(i, out), `translateY(${(1 - i) * 40 - up * (50 + (small - 46) * 1.4)}px)`, (1 - i) * 14);
+      $('N5').style.fontSize = small + 'px'; $('N5').style.marginTop = (46 - small) * 1.12 + 'px';
+      const sky = eio(k(t, 20.5, 22.4)) * out;
+      $('sky').style.opacity = sky; document.body.style.setProperty('--sky', sky);
+    } else say($('I1'), 18.2, 20.4);
     const fly = eio(k(t, 18.35, 18.95));
-    show($('Ifile'), 18.3, 20.4, .15, .4, () => `translateY(${lerp(-320, 60, fly)}px) rotate(${lerp(-10, 0, fly)}deg) scale(${lerp(1, .9, k(t, 19.6, 20.4))})`);
+    if (SCROLL) {
+      const fall = Math.pow(k(t, 19.25, HIT), 2), lift = Math.sin(Math.PI * k(t, 18.95, 19.3));
+      put($('Ifile'), Math.min(eo(k(t, 18.45, 18.75)), 1 - k(t, HIT, HIT + .1)), `translate(${-50 * fall}px, ${lerp(-150, 126, fall) - 16 * lift}px) rotate(${lerp(-8, 0, fall)}deg)`);
+    } else show($('Ifile'), 18.3, 20.4, .15, .4, () => `translateY(${lerp(-320, 60, fly)}px) rotate(${lerp(-10, 0, fly)}deg) scale(${lerp(1, .9, k(t, 19.6, 20.4))})`);
 
     // N 20.4–26.8 · anywhere
-    say($('N1'), 20.3, 21.6, .4, .2); say($('N2'), 21.6, 22.6, .4, .2); say($('N3'), 22.6, 23.8, .4, .2); say($('N4'), 23.8, 26.8);
+    // on the landing: devices and shared link are one scene. Laptop and tablet run the app, the phone is the club chat opening it
+    if (SCROLL) say($('N5'), HIT + .5, 26.8);
+    else { say($('N1'), 20.3, 21.6, .4, .2); say($('N2'), 21.6, 22.6, .4, .2); say($('N3'), 22.6, 23.8, .4, .2); say($('N4'), 23.8, 26.8); }
     [['Nlap', 20.3], ['Ntab', 21.6], ['Nph', 22.6]].forEach(([id, at]) => {
+      if (SCROLL) {   // laptop grows out of the file, tablet slides out from it; the chat phone below stands in for Nph
+        const lap = id === 'Nlap', a = lap ? HIT : HIT + .14, x = k(t, a, a + .6), b = back(x);
+        if (id === 'Nph') return put($(id), 0);
+        put($(id), Math.min(k(t, a, a + (lap ? .08 : .25)), 1 - eio(k(t, 26.4, 26.8))), `translate(${-50 + (lap ? 0 : 330 * (1 - b))}px, 100px) scale(${lerp(lap ? .22 : .5, 1, b)})`);
+        return;
+      }
       const u = eo(k(t, at, at + .6)), lit = t >= at && t < at + 1.3 ? 1 : 0;
       put($(id), Math.min(u, 1 - eio(k(t, 26.4, 26.8))), `translateY(${(1 - u) * 60}px) scale(${1 + .03 * lit * Math.sin(Math.PI * k(t, at, at + 1.3))})`);
     });
@@ -489,9 +522,11 @@
     });
 
     // K 26.8–31.2 · this time it opens
-    show($('Kphone'), 26.7, 31.2, .5, .4, i => `translateY(${(1 - i) * 80}px)`);
-    kEls.forEach((el, i) => { const u = eo(k(t, kMsgs[i][2], kMsgs[i][2] + .3)); el.style.opacity = u; el.style.transform = `translateY(${(1 - u) * 14}px)`; });
-    say($('K1'), 28.0, 31.2, .7);
+    if (SCROLL) show($('Kphone'), HIT + .22, 26.8, .6, .4, i => `translate(${985 - 300 * (1 - i)}px, ${184 + 200 * (1 - i)}px) scale(${lerp(.5, .8, i)})`);
+    else show($('Kphone'), 26.7, 31.2, .5, .4, i => `translateY(${(1 - i) * 80}px)`);
+    const kt = SCROLL ? 26.8 + (t - HIT - .2) * 1.3 : t;
+    kEls.forEach((el, i) => { const u = eo(k(kt, kMsgs[i][2], kMsgs[i][2] + .3)); el.style.opacity = u; el.style.transform = `translateY(${(1 - u) * 14}px)`; });
+    if (!SCROLL) say($('K1'), 28.0, 31.2, .7);
 
     // O 31.2–38.7 · people actually use it
     const zm = eio(k(t, 35.8, 36.5));   // zoom into the two reactions that matter
@@ -532,9 +567,7 @@
 
     show($('Mmark'), 48.8, T, .8, .6, i => `scale(${lerp(.96, 1, i)})`);
     say($('M1'), 49.8, T, .7, .6);
-    // on the landing this pill is a real link: keep it at least 38px tall on any screen
-    const grow = SCROLL ? Math.max(1, 38 / ($('Mcta').offsetHeight * S)) : 1;
-    show($('Mcta'), 50.6, T, .5, .6, i => `translateY(${(1 - i) * 14 + (grow - 1) * 14}px) scale(${grow})`);
+    show($('Mcta'), 50.6, T, .5, .6, i => `translateY(${(1 - i) * 14}px)`);
 
     $('bar').style.width = (t / T * 100) + '%';
   }
@@ -542,9 +575,13 @@
   // ── scroll mode: scrolling turns the page, each scene then plays on its own clock ──
   if (SCROLL) {
     // [clean entry when jumped to, resting point, when the page may be turned]. Turning one page plays straight on from the previous resting point.
-    const SCENES = [[0, 2.95, 2.6], [3.5, 11.0, 11.0], [11.15, 14.0, 13.2], [14.1, 17.95, 17.0], [18.4, 19.95, 19.4], [20.4, 26.35, 25.8],
-                    [26.8, 30.75, 30.2], [31.2, 38.25, 37.4], [38.7, 42.25, 41.6], [42.75, 45.98, 45.4], [46.4, 48.6, 48.0], [49.0, 53.3, 51.2]];
+    // 18.4 runs upload, devices and link as one shot. Its last frame stays on the landing as the static page's first screen,
+    // so what the page explains below (finding apps, ordering one) is left to the 54s film. Keep N in index.html equal to the count.
+    const SCENES = [[0, 2.95, 2.6], [3.5, 11.0, 11.0], [11.15, 14.0, 13.2], [18.4, 22.7, 22.2]];
+    const follows = i => SCENES[i][0] - SCENES[i - 1][1] < 1;   // nothing was left out in between
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const HOLD = 450;   // ms
+    let rested = 0;     // when the current scene reached its last frame
     let cur = -1, raf = 0, prev = 0, fade = 0, told = -1, ff = 0, speed = 1;   // ff: fast-forward target speed, 0 = off
     stage.style.transition = 'opacity .14s linear';
     const step = now => {
@@ -556,11 +593,16 @@
         // speed up smoothly, ease back down before the scene comes to rest
         speed = ff ? Math.min(speed + (ff - speed) * Math.min(1, dt * 12), 1.5 + left * 8) : tail ? 4 : 1;
         t = Math.min(SCENES[cur][1], t + dt * speed);
-        if (t >= SCENES[cur][2] && told !== cur) { told = cur; parent.postMessage({ filmDone: cur }, '*'); }
+        if (t < SCENES[cur][1]) rested = 0; else if (!rested) rested = now;
+        // Fast-forwarded: the page may turn only after the last frame has been on screen for a moment.
+        // Scenes were left out after this one: play to the last frame, since the next one starts with a cut.
+        const gap = cur < SCENES.length - 1 && !follows(cur + 1);
+        if ((ff ? rested && now - rested >= HOLD : gap ? rested : t >= SCENES[cur][2]) && told !== cur) { told = cur; parent.postMessage({ filmDone: cur }, '*'); }
       }
       render();
       // keep ticking while something moves: the scene itself, the caret, the typing dots
-      raf = !fade && (cur < 0 || (t >= SCENES[cur][1] && cur > 1)) ? 0 : requestAnimationFrame(step);
+      raf = !fade && (cur < 0 || (t >= SCENES[cur][1] && cur > 1 && told === cur)) ? 0 : requestAnimationFrame(step);
+      document.body.classList.toggle('rest', !raf && !fade);   // standing still: redraw layers sharp at their final size
     };
     const wake = () => { if (!raf) { prev = performance.now(); raf = requestAnimationFrame(step); } };
     // dip to white, then land on time `to`
@@ -570,11 +612,11 @@
     };
     const turn = i => {
       if (i === cur) return;
-      const from = cur; cur = i; told = -1; ff = 0; speed = 1;
+      const from = cur; cur = i; told = -1; ff = 0; speed = 1; rested = 0;
       const [entry, rest] = SCENES[i];
       if (from < 0 && i === 0) { if (still) t = rest; }
       else if (still || i < from) cut(rest);                                            // going back: show it finished
-      else if (i === from + 1 && !fade && (from === 0 || SCENES[from][1] - t < 1)) { /* play straight on */ }
+      else if (i === from + 1 && follows(i) && !fade && (from === 0 || SCENES[from][1] - t < 1)) { /* play straight on */ }
       else cut(entry);
       wake();
     };
@@ -583,6 +625,10 @@
       if (e.data.filmSkip && cur >= 0) {   // impatient scroll: fast-forward to the end of the scene
         if (!ff) ff = -1;
         wake(); return;
+      }
+      if (e.data.filmEnd) {   // skipped: straight to the last frame. Already finishing by itself: let it
+        if (cur !== SCENES.length - 1 || told !== cur) { cur = SCENES.length - 1; told = -1; ff = 0; speed = 1; rested = 0; cut(SCENES[cur][1]); }
+        return;
       }
       if (!Number.isFinite(e.data.film)) return;
       const p = e.data.film;
