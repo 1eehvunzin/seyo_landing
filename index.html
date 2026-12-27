@@ -104,66 +104,40 @@
     .scene { position: relative; isolation: isolate; width: min(1360px, 100% - 48px); margin-inline: auto; padding: clamp(190px, 32svh, 320px) 0 clamp(40px, 7svh, 72px); text-align: center; }
     .say { display: block; width: clamp(210px, min(27vw, 32svh), 380px); height: auto; margin: 0 auto; }
     /* ── made by seyo.. : one centred column. Title and phones share the first screen, the app follows close below ── */
-    .made { padding: 104px 0 40px; text-align: center; }
-    .made .one { width: min(1000px, 100% - 48px); margin-inline: auto; }
+    /* ── made by seyo.. : a select screen in one view. The two lines are the menu, all type hangs from one left edge;
+          the phone answers on the right ── */
+    .made { --ph: min(100svh - 150px, 46vw, 680px); --gap: calc(var(--ph) * .7); --h: 36px;   /* --h: height of seyo.. in both logos */
+      display: grid; grid-template-columns: 340px 1fr; align-items: center; gap: 0 40px; min-height: max(600px, 100svh); padding: 74px 0 0 max(40px, 50% - 600px); }
+    .pick { display: block; width: 100%; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; opacity: .32; transition: opacity .35s; }
+    .pick:hover { opacity: .6; } .pick[aria-expanded="true"] { opacity: 1; cursor: default; }
+    .pick > img { display: block; width: calc(var(--h) * 6.7); height: auto; }
+    .si { position: relative; display: block; width: calc(var(--h) * 8.436); height: calc(var(--h) * 2.7); }   /* sizes and gap as in say-it-seyo-mark.png */
+    .si img { position: absolute; } .si img:first-child { left: 0; top: 0; width: calc(var(--h) * 5.107); height: auto; }
+    .si img:last-child { left: calc(var(--h) * 5.313); top: calc(var(--h) * 1.111); height: var(--h); width: auto; opacity: .69; }
+    .pick ~ .pick { margin-top: 36px; }
+    .panel { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .5s cubic-bezier(.22, 1, .3, 1), opacity .35s, visibility .35s; }
+    .panel[inert] { grid-template-rows: 0fr; opacity: 0; visibility: hidden; }
+    .panel > div { min-height: 0; overflow: hidden; }
+    .panel p { margin: 0; padding-top: 22px; color: var(--ink2); font-size: 18px; line-height: 1.65; letter-spacing: -0.03em; }
+    .panel .btn { margin-top: 24px; }
+    .panel small { display: block; margin-top: 14px; color: var(--sub); font-size: 14px; line-height: 1.5; letter-spacing: -0.02em; }
 
-    .made h2 { margin: 0; font-weight: 700; font-size: clamp(30px, min(4.4vw, 7.2svh), 60px); line-height: 1.22; letter-spacing: -0.045em; }
-    .made h2 .soft { color: var(--faint); }
-    .made h2 img { display: inline-block; height: .84em; width: auto; vertical-align: -.21em; }
-    .made .lede { text-wrap: balance; margin: clamp(14px, 2.4svh, 22px) 0 0; color: var(--ink2); font-size: clamp(16px, 1.4vw, 18px); line-height: 1.65; }
-
-    /* Say it, seyo.. on one line, sizes and gap as in the brand asset (say-it-seyo-mark.png); --h: the wordmark's height */
-    .si { --h: .6em; position: relative; display: inline-block; width: calc(var(--h) * 8.436); height: var(--h); vertical-align: -.13em; }
-    .made h2 .si img { position: absolute; left: calc(var(--h) * 5.313); top: 0; height: var(--h); width: auto; opacity: .69; }
-    .made h2 .si img:first-child { left: 0; top: calc(var(--h) * -1.111); width: calc(var(--h) * 5.107); height: auto; opacity: 1; }
-
-    /* two panels share one place; the stage between them picks which shows */
-    .swap { display: grid; }
-    .panel { grid-area: 1 / 1; transition: opacity .35s, visibility .35s; }
-    .panel[inert] { opacity: 0; visibility: hidden; }
-
-    .stage { --at: 0; position: relative; display: grid; place-items: end center; margin-top: clamp(20px, 3.4svh, 36px); padding-bottom: 44px; overflow: clip; perspective: 1400px; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+    .stage { --at: 0; position: relative; align-self: stretch; display: grid; place-items: center; overflow: clip; perspective: 1400px; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
     .stage:active { cursor: grabbing; }
-    .stage .light { position: absolute; inset: 0; background: linear-gradient(transparent, #DDD0F4 72%, transparent); opacity: calc(1 - var(--at)); transition: opacity .5s; }
-    .stage .seatlight { background: linear-gradient(transparent, #CFE2F6 72%, transparent); opacity: var(--at); }
-    .stage .disc { position: absolute; left: 50%; bottom: 0; width: min(620px, 116%); aspect-ratio: 6.4; translate: -50%; border: 1.5px solid #fff; border-radius: 50%; background: radial-gradient(closest-side, rgba(29, 29, 58, .32), transparent) 50% 46% / 56% 42% no-repeat, radial-gradient(closest-side, #fff, rgba(255, 255, 255, .5)); }
-    .stage .ph { --d: calc(var(--i) - var(--at)); --a: max(var(--d), -1 * var(--d)); --c: clamp(-1, var(--d), 1); grid-area: 1 / 1; width: auto; height: var(--ph); margin-top: 8px; transform: translateX(calc(var(--d) * var(--gap))) scale(calc(1 - .3 * min(var(--a), 1.4))) rotateY(calc(var(--c) * -28deg)); transform-origin: 50% 84%; opacity: calc(1 - .38 * var(--a) - .4 * max(0, var(--a) - 1)); z-index: calc(10 - var(--a)); transition: transform .6s cubic-bezier(.22, 1, .3, 1), opacity .5s; }
-    .show { --ph: clamp(380px, 100svh - 450px, 600px); --gap: clamp(460px, 46vw, 700px); position: relative; }
-    .facts { position: absolute; inset: 0 0 auto; z-index: 12; height: calc(var(--ph) + 8px); margin-top: clamp(20px, 3.4svh, 36px); pointer-events: none; }
-    .why { position: absolute; top: 50%; right: calc(50% + var(--ph) * .245 + 56px); width: 220px; margin: 0; padding: 0; list-style: none; translate: 0 -50%; display: grid; gap: 30px; text-align: right; line-height: 1.5; }
-    .why + .why { right: auto; left: calc(50% + var(--ph) * .245 + 56px); text-align: left; }
-    .why b { display: block; font-size: 19px; font-weight: 600; letter-spacing: -0.035em; } .why span { color: var(--sub); font-size: 15px; }
-    .nums b { font-size: 30px; line-height: 1.25; letter-spacing: -0.05em; }
-    .item .src { margin-top: 16px; color: var(--sub); font-size: 12px; line-height: 1.55; }
-    .stage.drag .ph, .stage.drag .light { transition: none; }
-    .stage div.sc { position: absolute; display: grid; place-items: center; background: #fff; }
-    .stage .ph div img { position: static; width: 80%; height: auto; }
-    .arr { position: absolute; z-index: 20; top: 74%; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .88); cursor: pointer; }
-    .arr[hidden], .arr b { display: none; }
-    .arr:hover { background: #fff; }
-    .arr svg { width: 22px; height: 22px; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-    .prev { left: max(12px, 50% - 460px); } .next { right: max(12px, 50% - 460px); }
-    .dots { display: flex; justify-content: center; gap: 7px; margin-top: 16px; }
-    .dots i { width: 6px; height: 6px; border-radius: 3px; background: var(--ink); opacity: .18; transition: width .3s, opacity .3s; } .dots i.on { width: 18px; opacity: 1; }
-    .ph { position: relative; height: clamp(400px, 100svh - 350px, 640px); aspect-ratio: 450 / 920; }
-    .ph img { position: absolute; }
+    .ph { --d: calc(var(--i) - var(--at)); position: relative; grid-area: 1 / 1; height: var(--ph); aspect-ratio: 450 / 920; opacity: clamp(0, 1 + var(--d) * 1.6, 1); transform: translateX(calc(var(--d) * var(--gap))) scale(calc(1 - .26 * clamp(0, max(var(--d), -1 * var(--d)), 1))) rotateY(calc(clamp(-1, var(--d), 1) * -28deg)); z-index: calc(10 - max(var(--d), -1 * var(--d))); transition: transform .7s cubic-bezier(.22, 1, .3, 1), opacity .5s; }
+    .stage.drag .ph { transition: none; }
+    .ph > * { position: absolute; }
     .ph .sc { left: 5.33%; top: 2.5%; width: 89.34%; height: 95%; object-fit: cover; border-radius: 13.7% / 6.3%; }
+    .ph div.sc { display: grid; place-items: center; background: #fff; }
     .ph .bz { inset: 0; width: 100%; height: 100%; max-width: none; }
+    .arr { position: absolute; z-index: 20; top: calc(50% - 26px); left: calc(50% - 26px); display: grid; place-items: center; width: 52px; height: 52px; padding: 0; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 4px 20px rgba(60, 70, 110, .16); cursor: pointer; transition: box-shadow .2s; }
+    .arr[hidden] { display: none; } .arr:hover { box-shadow: 0 6px 26px rgba(60, 70, 110, .28); }
+    .arr svg { width: 24px; height: 24px; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .prev { translate: calc(var(--ph) * -.245 - 52px); } .next { translate: calc(var(--ph) * .245 + 52px); }   /* just off the phone's edge */
+    .star { width: 62%; aspect-ratio: 1; background: url(assets/img/say-it-seyo-star.webp) 50% / contain no-repeat; }
 
-    .item { margin-top: clamp(28px, 4.4svh, 44px); }
-    .item .t { font-size: clamp(24px, 2.4vw, 30px); font-weight: 600; line-height: 1.3; letter-spacing: -0.045em; }
-    .item h3 { margin: 0; line-height: 1; }
-    .item h3 img { display: block; width: clamp(220px, 21vw, 290px); height: auto; margin: 0 auto; translate: 4.5%; }   /* the star hangs outside the centred name */
-    .item > p { margin: 12px 0 0; color: var(--sub); font-size: 17px; }
-    .item .go { margin-top: 24px; }
-    .made .proof { margin-top: clamp(32px, 5svh, 44px); font-size: 13px; line-height: 1.6; color: var(--muted); text-wrap: balance; }
-
-    /* reveal */
     .rv { opacity: 0; transform: translateY(18px); transition: opacity .9s ease, transform .9s ease; }
     .rv.in { opacity: 1; transform: none; }
-    .made .rv { transform: translateY(26px); transition: opacity 1.2s ease, transform 1.4s cubic-bezier(.22, 1, .36, 1); }
-    .made .rv.in { transform: none; }
-    .made .lede.rv { transition-delay: .2s; }
 
 
     /* ── the letter: drifts around the window until it is opened, then rests in the corner ── */
@@ -200,33 +174,19 @@
     footer small a { color: inherit; text-decoration: none; }
     footer small a:hover { text-decoration: underline; }
     footer { padding: 48px 0 112px; text-align: center; }
-    footer small { color: var(--muted); font-size: 13px; }
+    footer small { color: var(--sub); font-size: 12px; line-height: 1.8; }
 
     @media (prefers-reduced-motion: reduce) {
-      .rv, .made .rv { opacity: 1; transform: none; transition: none; }
+      .rv { opacity: 1; transform: none; transition: none; }
       .letter[open] .paper, .letter[open] .turn, .letter::backdrop { animation: none; }
-      .stage .ph, .stage .light, .panel, .dots i, .facts .why { transition: none; }
+      .ph, .panel, .pick { transition: none; }
       .hint svg, .spin svg { animation: none; }
       html { scroll-behavior: auto; }
-    }
-
-    @media (max-width: 999px) {
-      .si { margin-top: .5em; }
-      .show { --ph: clamp(360px, 100svh - 360px, 520px); --gap: clamp(150px, 27vw, 380px); }
-      .facts { position: static; width: min(560px, 100% - 40px); height: auto; margin: 40px auto 0; }
-      .why, .why + .why { position: static; width: auto; translate: none; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center; }
-      .two.two { grid-template-columns: 1fr 1fr; } .why + .why { margin-top: 30px; }
-      .why b { font-size: 15px; } .why span { display: block; font-size: 13px; text-wrap: balance; word-break: keep-all; }
-      .nums b { font-size: 22px; }
-      @media (max-width: 350px) { .why b { font-size: 13.5px; } .nums b { font-size: 19px; } .why span { font-size: 12px; } }
     }
 
     @media (max-width: 760px) {
       body { font-size: 16px; }
       .p3 .btn { padding-inline: 16px; } @media (max-width: 350px) { .p3 small { font-size: 11px; letter-spacing: -.03em; } }
-      .made .one { width: min(520px, 100% - 48px); }
-      .made h2 { font-size: clamp(28px, 8vw, 48px); }
-      .item > p { font-size: 16px; }
       .mail { width: 88px; height: 88px; } .mail img { width: 68px; height: 68px; }
       .skip { right: 8px; padding: 8px 12px; }
       .bar a.cta-sm { padding: 0 12px; font-size: 13px; gap: 5px; }
@@ -234,28 +194,16 @@
       @media (max-width: 350px) { .bar { padding-inline: 14px; } .bar nav { gap: 6px; } .bar a.cta-sm { padding: 0 12px; } .bar .x { display: none; } }
     }
 
-    /* wide: the whole section stands in one laptop screen, like a game's select screen. The next phones wait right beside
-       the picked one, and the words at both sides turn towards it and shrink into it */
-    @media (min-width: 1000px) {
-      .made { padding: clamp(88px, 12.5svh, 124px) 0 28px; }
-      .made .one { width: min(1240px, 100% - 48px); }
-      .made h2 { font-size: clamp(30px, min(3.8vw, 6svh), 52px); } .made h2 br { display: none; } .made h2 .soft { margin-right: .22em; }
-      .made .lede { margin-top: 8px; } .made .lede br { display: none; }
-      .show { --ph: clamp(280px, min(87.5svh - 254px, 40vw), 660px); --gap: clamp(440px, 45vw, 720px); }
-      .stage { margin-top: clamp(6px, 1.6svh, 18px); padding-bottom: 26px; } .facts { margin-top: clamp(6px, 1.6svh, 18px); }
-      .arr { display: flex; align-items: center; justify-content: center; gap: 4px; width: auto; height: 44px; padding: 0 16px; border-radius: 22px; box-shadow: 0 4px 18px rgba(60, 70, 110, .12); }
-      .arr b { display: block; font: 600 15px/1 "Pretendard Variable", sans-serif; letter-spacing: -.03em; color: var(--ink); } .arr svg { width: 18px; height: 18px; }
-      .prev { left: max(20px, 50% - var(--gap) - 64px); padding-left: 12px; } .next { right: max(20px, 50% - var(--gap) - 64px); padding-right: 12px; }
-      .dots { display: none; }
-      .item { display: grid; grid-template-columns: auto auto auto; justify-content: center; align-items: center; gap: 0 20px; margin-top: 14px; }
-      .item h3 img { width: 190px; translate: none; } .item .t { font-size: 24px; }
-      .item > p, .item .go { margin: 0; } .item .src { grid-column: 1 / -1; margin-top: 8px; }
-      .item .btn { padding-block: 10px; }
-      .facts .panel { perspective: 640px; perspective-origin: 50% 50%; }
-      .facts .why { width: 230px; grid-auto-rows: 1fr; gap: clamp(14px, var(--ph) * .07, 34px); right: calc(50% + var(--ph) * .245 + 34px); transform: rotateY(40deg); transform-origin: 100% 50%; transition: transform .7s cubic-bezier(.22, 1, .3, 1); }
-      .facts .why + .why { right: auto; left: calc(50% + var(--ph) * .245 + 34px); transform: rotateY(-40deg); transform-origin: 0 50%; }
-      .facts [inert] .why { transform: rotateY(75deg); } .facts [inert] .why + .why { transform: rotateY(-75deg); }
-      .facts .why b { font-size: 25px; line-height: 36px; white-space: nowrap; } .facts .why span { font-size: 16px; white-space: nowrap; } .facts .nums b { font-size: 32px; }
+    /* narrow: the menu lies across the top, its words under the phone */
+    @media (max-width: 899px) {
+      .made { --ph: clamp(230px, min(100svh - 374px, 128vw), 660px); --gap: max(var(--ph) * .53, 36vw); --h: clamp(17px, 4.7vw, 30px); grid-template: auto auto auto / 1fr 1fr; align-content: center; gap: 0; padding: 78px 0 20px; }
+      .side { display: contents; }
+      .pick, .pick ~ .pick { grid-row: 1; display: grid; place-items: center; height: calc(var(--h) * 2.7 + 12px); margin: 0; }
+      .pick:first-child { justify-items: end; padding-right: 7vw; } .pick ~ .pick { justify-items: start; }
+      .stage { grid-area: 2 / 1 / 3 / 3; padding: 8px 0 16px; } .ph { opacity: 1; }
+      .arr { top: calc(50% - 22px); left: auto; width: 44px; height: 44px; translate: none; } .prev { left: 14px; } .next { right: 14px; }
+      .panel { grid-area: 3 / 1 / 4 / 3; text-align: center; } .panel[inert] { grid-template-rows: 1fr; }
+      .panel p { padding: 0; font-size: 16px; line-height: 1.55; } .panel .btn { margin-top: 14px; } .panel small { margin-top: 10px; font-size: 13px; }
     }
   </style>
   <!-- Vercel Web Analytics -->
@@ -292,73 +240,28 @@
   <section class="what" id="what" aria-label="세요가 하는 일" tabindex="-1">
     <!-- made by seyo..: 세요가 직접 만든 앱 -->
     <div class="made" id="made">
-    <div class="one swap">
-      <div class="panel" data-at="0">
-        <h2 class="rv" id="made-h"><span class="soft">세요가 직접 만든 건,</span><br><img src="assets/img/made-by-seyo.svg" width="200" height="30" alt="made by seyo.."></h2>
-        <p class="lede rv">하나를 만들어도 매일 쓰고 싶을 만큼 <br>다듬고, 그다음에 이름을 붙입니다.</p>
-      </div>
-      <div class="panel" data-at="1" inert>
-        <h2><span class="soft">다음 자리는 당신의 앱,</span><br><span class="si"><img src="assets/img/sayit-dots.png" width="746" height="395" alt="Say it,"><img src="assets/img/wordmark.svg" alt="seyo.."></span></h2>
-        <p class="lede">당신이 만들고, 세요와 함께 내놓아요. <br>막힌 데가 있으면 같이 풀어요.</p>
-      </div>
+    <!-- 선택창: 왼쪽에서 라인을 고르면 오른쪽 폰이 바뀐다. 글자는 전부 왼쪽 한 줄에만 -->
+    <h2 class="sr" id="made-h">세요가 직접 만든 앱, 그리고 다음 메이커의 자리</h2>
+    <div class="side">
+      <button class="pick" type="button" data-pick="0" aria-controls="line-0"><img src="assets/img/made-by-seyo.svg" width="200" height="30" alt="made by seyo.."></button>
+      <div class="panel" id="line-0" data-at="0"><div>
+        <p>하나를 만들어도 매일 쓰고 싶을 만큼<br>다듬고, 그다음에 이름을 붙입니다.</p>
+        <a class="btn" href="/news/" data-cta="news">뉴스 찾아주세요 써보기</a>
+        <small>19만 번 보고, 1천 명 넘게 시작했어요</small>
+      </div></div>
+      <button class="pick" type="button" data-pick="1" aria-controls="line-1"><span class="si"><img src="assets/img/sayit-dots.png" alt="Say it,"><img src="assets/img/wordmark.svg" alt="seyo.."></span></button>
+      <div class="panel" id="line-1" data-at="1" inert><div>
+        <p>다음 자리는 당신의 앱.<br>2주 동안 같이 다듬어 내놓아요.</p>
+        <button class="btn" type="button" data-letter data-cta="seat-apply">메이커 1기 지원하기</button>
+        <small>아이디어만 있어도 괜찮아요</small>
+      </div></div>
     </div>
-
-    <div class="show">
-    <!-- 쇼룸: app.sayitseyo.kr 첫 화면과 같은 무대. 끌거나 화살표로 넘긴다 -->
-    <div class="stage rv" id="stage" role="group" aria-label="앱 넘겨 보기">
-      <i class="light"></i><i class="light seatlight"></i><i class="disc"></i>
-      <div class="ph" style="--i:-1" aria-hidden="true"><img class="sc" src="assets/img/news-splash.png" width="804" height="1740" alt="" draggable="false"><img class="bz" src="assets/img/iphone-17-pro.png" alt="" draggable="false"></div>
+    <div class="stage" id="stage">
       <div class="ph" style="--i:0"><img class="sc" src="assets/img/news-topics.png" width="804" height="1748" alt="뉴스 찾아주세요에서 관심 주제를 고르는 화면" draggable="false"><img class="bz" src="assets/img/iphone-17-pro.png" alt="" draggable="false"></div>
-      <div class="ph" style="--i:1"><div class="sc"><img src="assets/img/say-it-seyo-stack.webp" width="1025" height="963" alt="비어 있는 다음 자리, Say it, seyo.." draggable="false"></div><img class="bz" src="assets/img/iphone-17-pro.png" alt="" draggable="false"></div>
+      <div class="ph" style="--i:1"><div class="sc"><i class="star"></i></div><img class="bz" src="assets/img/iphone-17-pro.png" alt="" draggable="false"></div>
       <div class="ph" style="--i:2" aria-hidden="true"><div class="sc"></div><img class="bz" src="assets/img/iphone-17-pro.png" alt="" draggable="false"></div>
-      <button class="arr prev" type="button" aria-label="메이드바이세요 보기" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><b>메이드바이세요</b></button>
-      <button class="arr next" type="button" aria-label="세이잇세요 보기"><b>세이잇세요</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-    </div>
-    <div class="dots" aria-hidden="true"><i></i><i></i></div>
-
-    <div class="one swap">
-      <div class="panel" data-at="0">
-      <div class="item">
-          <h3><img src="assets/img/news-name.svg" width="500" height="80" alt="뉴스 찾아주세요"></h3>
-          <p>관심 주제를 고르면, 매일 읽을 뉴스를 찾아드려요.</p>
-          <p class="go"><a class="btn" href="/news/" data-cta="news">써보기</a></p>
-          <p class="src">뉴스 찾아주세요 기준. X, Vercel, Google 애널리틱스, 2026년 12월 25일</p>
-        </div>
-      </div>
-      <div class="panel" data-at="1" inert>
-        <div class="item">
-          <h3 class="t">메이커 1기를 모집합니다</h3>
-          <p>직접 만든 앱을 같이 다듬고, 세상에 내놓아요.</p>
-          <p class="go"><button class="btn" type="button" data-letter data-cta="seat-apply">지원하기</button></p>
-        </div>
-      </div>
-    </div>
-
-    <!-- 넓은 화면에서는 폰 양옆, 좁은 화면에서는 아래에 -->
-    <div class="swap facts">
-      <div class="panel" data-at="0">
-        <ul class="why">
-          <li><b>가입 없이 바로</b><span>열면 바로 시작돼요</span></li>
-          <li><b>기록은 내 기기에만</b><span>쓰던 브라우저에 남아요</span></li>
-          <li><b>읽기는 원문에서</b><span>누르면 언론사로 이어져요</span></li>
-        </ul>
-        <ul class="why nums">
-          <li><b>19만 회</b><span>게시물 조회수</span></li>
-          <li><b>9천 명</b><span>누적 방문자</span></li>
-          <li><b>1천 명 이상</b><span>시작한 사용자</span></li>
-        </ul>
-      </div>
-      <div class="panel" data-at="1" inert>
-        <ul class="why two">
-          <li><b>아이디어만 있어도 OK</b><span>만들던 앱이면 더 좋아요</span></li>
-          <li><b>비용은 무료</b><span>대신 후기를 남겨주세요</span></li>
-        </ul>
-        <ul class="why two">
-          <li><b>2주 동안 같이</b><span>다듬고, 링크로 배포해요</span></li>
-          <li><b>같은 날 다 함께</b><span>세상에 내놓아요</span></li>
-        </ul>
-      </div>
-    </div>
+      <button class="arr prev" type="button" aria-label="이전, made by seyo.." hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="arr next" type="button" aria-label="다음, Say it, seyo.."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
     </div>
 
@@ -390,7 +293,7 @@
 
 <footer>
   <div class="wrap">
-    <small><a href="https://x.com/sayitseyo" target="_blank" rel="noopener" data-cta="footer">@sayitseyo</a> · © <span id="yr">2026</span> sayitseyo</small>
+    <small><a href="https://x.com/sayitseyo" target="_blank" rel="noopener" data-cta="footer">@sayitseyo</a> · © <span id="yr">2026</span> sayitseyo<br>뉴스 찾아주세요 수치: X, Vercel, Google 애널리틱스, 2026년 12월 25일</small>
   </div>
 </footer>
 
@@ -513,20 +416,20 @@
   // the showroom in made by seyo..: 0 뉴스 찾아주세요, 1 the next maker's seat
   {
     const st = document.getElementById('stage'), last = 1;
-    const [prev, next] = st.querySelectorAll('.arr'), dots = document.querySelectorAll('.dots i');
+    const picks = document.querySelectorAll('.pick'), [prev, next] = st.querySelectorAll('.arr');
     let at = 0, from = null, moved = false;
     const go = to => {
       at = Math.max(0, Math.min(last, to));
       st.style.setProperty('--at', at);
-      prev.hidden = at === 0; next.hidden = at === last;
       document.querySelectorAll('.panel').forEach(p => { p.inert = +p.dataset.at !== at; });
-      dots.forEach((d, i) => d.classList.toggle('on', i === at));
+      prev.hidden = at === 0; next.hidden = at === last;
+      picks.forEach((b, i) => b.setAttribute('aria-expanded', i === at));
     };
-    prev.onclick = () => { go(at - 1); next.focus({ preventScroll: true }); };
-    next.onclick = () => { go(at + 1); prev.focus({ preventScroll: true }); };
-    st.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') go(at - 1); if (e.key === 'ArrowRight') go(at + 1); });
-    const gap = () => innerWidth > 999 ? Math.max(440, Math.min(720, innerWidth * .45)) : Math.max(150, Math.min(380, innerWidth * .27));   // --gap
-    st.addEventListener('pointerdown', e => { if (e.button || e.target.closest('.arr')) return; from = e.clientX; moved = false; });
+    prev.onclick = () => { go(at - 1); if (prev.hidden) next.focus({ preventScroll: true }); };
+    next.onclick = () => { go(at + 1); if (next.hidden) prev.focus({ preventScroll: true }); };
+    picks.forEach((b, i) => { b.onclick = () => go(i); });
+    const gap = () => st.querySelector('.ph').offsetHeight * .7;
+    st.addEventListener('pointerdown', e => { if (e.button || e.target.closest('a, button')) return; from = e.clientX; moved = false; });
     addEventListener('pointermove', e => {
       if (from === null) return;
       const dx = e.clientX - from;
@@ -539,7 +442,7 @@
       const dx = e.clientX - from; from = null; st.classList.remove('drag');
       if (moved) return go(e.type === 'pointerup' && Math.abs(dx) > 40 ? at - Math.sign(dx) : at);
       const ph = e.type === 'pointerup' && document.elementsFromPoint(e.clientX, e.clientY).find(x => x.closest('.stage .ph'))?.closest('.ph');
-      if (ph) go(+ph.style.getPropertyValue('--i'));
+      if (ph) go(+ph.style.getPropertyValue('--i'));   // press a neighbour to pick it
     };
     addEventListener('pointerup', end); addEventListener('pointercancel', end);
     go(0);
