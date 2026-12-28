@@ -13,32 +13,240 @@
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZCEEF0C6TZ"></script>
   <script>gtag('js', new Date()); gtag('config', 'G-ZCEEF0C6TZ');</script>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>새해 복 많이 받으세요</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>보이스 연하장, made by seyo..</title>
+  <meta name="description" content="올해가 떠나기 전에, 꼭 해주고 싶은 말이 있대요">
+  <meta name="theme-color" content="#ffffff">
   <meta name="robots" content="noindex"> <!-- 공개할 때 지우세요 -->
   <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="preload" href="/assets/fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
   <style>
-    @font-face { font-family: "Pretendard Variable"; src: url("/assets/fonts/PretendardVariable.woff2") format("woff2"); font-weight: 45 920; font-display: swap; }
-    * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; min-height: 100svh; display: grid; grid-template-rows: 1fr auto; justify-items: center; align-items: center; padding: 24px;
-      background: #fff; color: #1D1D1F; font-family: "Pretendard Variable", sans-serif; text-align: center; word-break: keep-all; -webkit-font-smoothing: antialiased; }
-    h1 { margin: 0; font-size: clamp(28px, 5vw, 44px); font-weight: 700; line-height: 1.35; letter-spacing: -0.04em; }
-    p { margin: 12px 0 0; font-size: 16px; color: #6E6E73; }
-    footer img { display: block; height: 18px; width: auto; }
+    /* a silver flip phone on seyo's white. The metal is five renders of one 3D model (phone/*.webp); what is said lives on the green LCD in pixels.
+       The phone is laid out once at 360 x 634 and scaled whole (--k, set in the script). */
+    :root { --ink: #1D1D1F; --sub: #6E6E73; --lcd: #B4E04A; --lcd2: #8CC62B; --px: #18270A; --top: clamp(70px, 14svh, 126px); --k: 1; }
+    * { box-sizing: border-box; } [hidden] { display: none !important; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; height: 100svh; overflow: hidden; background: #fff; color: var(--ink); font: 500 17px/1.55 "Pretendard Variable", -apple-system, "Apple SD Gothic Neo", sans-serif; letter-spacing: -.03em; word-break: keep-all; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+    button, input { font: inherit; letter-spacing: inherit; color: inherit; } button { cursor: pointer; padding: 0; border: 0; background: none; touch-action: manipulation; }
+    h1, p { margin: 0; } canvas { display: block; }
+    main { position: relative; height: 100svh; }
+    .head { position: absolute; z-index: 1; inset: 0 0 auto; height: var(--top); display: flex; flex-direction: column; align-items: center; padding-top: calc(env(safe-area-inset-top) + clamp(16px, 2.6svh, 24px)); }
+    .shut { position: absolute; z-index: 2; right: 8px; top: calc(env(safe-area-inset-top) + clamp(16px, 2.6svh, 24px) - 14px); height: 44px; padding: 0 14px; color: var(--sub); font-size: 15px; font-weight: 500; letter-spacing: -.02em; visibility: hidden; opacity: 0; transition: opacity .3s; } .open .shut { visibility: visible; opacity: 1; }
+    .wall { position: absolute; inset: 0; overflow: hidden; opacity: .1; pointer-events: none; --ww: min(108vw, 60svh); } .wall img { position: absolute; display: block; height: auto; } .wall .a { width: var(--ww); left: calc(50vw - var(--ww) / 2 - 1vw); top: clamp(34px, 6svh, 58px); } .wall .b { width: var(--ww); left: calc(50vw - var(--ww) / 2 + 1vw); top: calc(clamp(34px, 6svh, 58px) + var(--ww) * .33); }
+    @media (min-width: 760px) { .wall .a, .wall .b { width: calc(50vw - 170px); top: 50%; transform: translateY(-50%); } .wall .a { left: -1vw; } .wall .b { left: auto; right: -1vw; } } .head img { display: block; } .head .by { height: clamp(13px, 1.9svh, 16px); }
+
+    .intro { position: absolute; left: 0; right: 0; top: var(--top); height: calc(318px * var(--k)); padding: 0 24px calc(22px * var(--k)); text-align: center; display: flex; flex-direction: column; justify-content: flex-end; transition: opacity .3s; }
+    .intro h1 { font-size: clamp(28px, min(10vw, 5svh), 40px); font-weight: 700; line-height: 1.22; letter-spacing: -.055em; }
+    .intro p { margin-top: 14px; color: var(--sub); }
+    .open .intro { opacity: 0; pointer-events: none; }
+
+    .phone { position: absolute; left: 50%; top: var(--top); width: 360px; height: 634px; margin-left: -180px; transform: scale(var(--k)); transform-origin: 50% 0; perspective: 1500px; }
+    .lid { position: absolute; z-index: 2; left: 0; top: 0; width: 360px; height: 318px; transform-origin: 50% 320px; transform-style: preserve-3d; transform: rotateX(-180deg); transition: transform .85s cubic-bezier(.3, 1.25, .5, 1); }
+    .open .lid { transform: none; }
+    .front, .cover { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: url(phone/lid.webp) 0 0 / 100% 100%; } .cover { width: 100%; height: 100%; background-image: url(phone/cover.webp); transform: rotateX(180deg); filter: drop-shadow(0 22px 22px #2d343e3d); }
+    .lcd { position: absolute; left: 25px; top: 42px; width: 310px; height: 240px; border-radius: 20px 20px 8px 8px; overflow: hidden; background: radial-gradient(120% 110% at 50% 45%, var(--lcd) 30%, var(--lcd2)); color: var(--px); box-shadow: inset 0 0 2px 1px #2d4a0699, inset 0 3px 10px #2d4a0673, inset 0 0 26px #4e7d0a80, 0 0 16px #a9dd3a40; font: 400 15px/21px Galmuri14, "Pretendard Variable", monospace; letter-spacing: -.02em; -webkit-text-stroke: .45px; display: flex; flex-direction: column; padding: 7px 13px 5px; }
+    .lcd::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(152deg, #ffffff5c, #ffffff1f 27%, #fff0 27.4%), repeating-linear-gradient(0deg, #3a5c0a14 0 1px, #0000 1px 3px), repeating-linear-gradient(90deg, #3a5c0a0f 0 1px, #0000 1px 3px); }
+
+    .stat, .legend { flex: none; display: flex; justify-content: space-between; align-items: center; height: 20px; padding: 0 6px; } .stat { border-bottom: 1.5px solid; padding-bottom: 3px; margin: 0 0 4px; } .legend { border-top: 1.5px solid; padding-top: 4px; margin-top: 4px; height: 23px; }
+    .legend button { min-width: 64px; height: 30px; } .legend button:first-child { text-align: left; } .legend button:last-child { text-align: right; }
+    .bars { display: flex; align-items: flex-end; gap: 2px; } .bars i { width: 3px; background: currentColor; } .bars i:nth-child(1) { height: 4px; } .bars i:nth-child(2) { height: 7px; } .bars i:nth-child(3) { height: 10px; } .bars i:nth-child(4) { height: 13px; }
+    .bat { display: flex; gap: 2px; width: 24px; height: 12px; padding: 2px; border: 1.5px solid; } .bat i { flex: 1; background: currentColor; }
+    #scr { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    .log { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; gap: 5px; } .log::-webkit-scrollbar { display: none; } .log::before { content: ""; margin-top: auto; }
+    .log p { max-width: 92%; white-space: pre-line; } .log .me { align-self: flex-end; padding: 0 6px; background: var(--px); color: var(--lcd); }
+    .rows { flex: none; margin: 5px -5px 0; } .rows button { display: flex; gap: 8px; width: 100%; height: 23px; align-items: center; padding: 0 6px; text-align: left; white-space: nowrap; overflow: hidden; } .rows .on { background: var(--px); color: var(--lcd); }
+    .type { flex: none; display: flex; align-items: center; gap: 6px; height: 32px; margin-top: 5px; border: 1.5px solid; padding: 0 6px; } .type input { flex: 1; min-width: 0; border: 0; padding: 0; background: none; outline: none; font-size: 16px; } .type input::placeholder { color: inherit; opacity: .55; }
+    .mid { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; } .mid.left { align-items: stretch; text-align: left; }
+    .big { -webkit-text-stroke: .9px; font-size: 27px; line-height: 1.32; } .sub { font-size: 20px; line-height: 1.42; }
+    .fade { opacity: .62; } .blink { animation: bl 1s step-end infinite; } @keyframes bl { 50% { opacity: 0; } }
+    .shake { animation: sh .12s linear infinite; } @keyframes sh { 25% { translate: -1.5px 1px; } 75% { translate: 1.5px -1px; } }
+
+    .hinge { position: absolute; z-index: 3; left: 24px; top: 309px; width: 312px; height: 22px; background: url(phone/hinge.webp) 0 0 / 100% 100%; }
+    .base { position: absolute; left: 0; top: 322px; width: 360px; height: 312px; background: url(phone/base.webp) 0 0 / 100% 100%; filter: drop-shadow(0 22px 22px #2d343e3d); }
+    .key { position: absolute; background: url(phone/down.webp) calc(var(--x) * -1px) calc(var(--y) * -1px) / 360px 312px; left: calc(var(--x) * 1px); top: calc(var(--y) * 1px); width: calc(var(--w) * 1px); height: calc(var(--h) * 1px); border-radius: 13px; opacity: 0; } .key.round { border-radius: 50%; } .key.up { border-radius: 41px 41px 0 0; } .key.dn { border-radius: 0 0 41px 41px; }
+    .key:active, .key.hit { opacity: 1; filter: brightness(.86); } .key:focus-visible { opacity: 1; }
+    .key.lit:not(:active) { opacity: 1; animation: lit .8s ease-in-out infinite; } @keyframes lit { 50% { box-shadow: 0 0 18px 5px #9BDB2C, inset 0 0 20px 8px #B4E04A; } }
+    .mini { position: absolute; left: 82px; top: 68px; width: 196px; height: 108px; } .mini .lcd { left: 9px; top: 9px; width: 178px; height: 90px; border-radius: 16px; align-items: center; justify-content: center; gap: 5px; } .mini b { font-weight: 400; font-size: 30px; line-height: 32px; }
+    :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; } .lcd :focus-visible { outline: none; }
+    dialog { width: min(400px, 100% - 32px); max-height: 94svh; padding: 16px; border: 0; border-radius: 28px; background: #fff; color: inherit; text-align: center; } dialog::backdrop { background: #1d1d1f8c; } dialog img { display: block; height: min(62svh, 620px); max-width: 100%; margin: 0 auto 14px; border-radius: 14px; box-shadow: 0 0 0 1px #0001; -webkit-touch-callout: default; } dialog button { width: 100%; min-height: 52px; border-radius: 99px; font-weight: 600; } dialog .do { background: var(--ink); color: #fff; }
+    @media (prefers-reduced-motion: reduce) { .lid { transition: none; } .shake, .blink, .key.lit { animation: none; } }
   </style>
-  <!-- Vercel Web Analytics -->
-  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
-  <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 <!-- Google Tag Manager (noscript) -->
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-M3G6VHQZ" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
 
-<main>
-  <h1>새해 복 많이 받으세요</h1>
-  <p>연하장을 준비하고 있어요</p>
+<main id="app">
+  <div class="wall" role="img" aria-label="From 2026"><img class="a" src="/assets/img/dots-from.svg" alt=""><img class="b" src="/assets/img/dots-2026.svg" alt=""></div>
+  <div class="head"><img class="by" src="/assets/img/made-by-seyo.svg" alt="made by seyo.."></div>
+  <button class="shut">닫기</button>
+  <div class="intro"><h1>올해한테서<br>문자가 왔어요</h1><p>떠나기 전에 꼭 해주고 싶은 말이 있대요</p></div>
+  <div class="phone">
+    <div class="lid">
+      <div class="front"><div class="lcd"><div class="stat"><span class="bars"><i></i><i></i><i></i><i></i></span><span id="ttl"></span><span class="bat"><i></i><i></i><i></i></span></div><div id="scr"></div><div class="legend"><button id="lsk"></button><button id="csk"></button><button id="rsk"></button></div></div></div>
+      <button class="cover" aria-label="폴더 열기"><span class="mini"><span class="lcd"><b id="clk"></b><span id="cov" class="blink"></span></span></span></button>
+    </div>
+    <div class="base"></div>
+    <div class="hinge"></div>
+  </div>
 </main>
-<footer><a href="/"><img src="/assets/img/made-by-seyo.svg" width="200" height="30" alt="made by seyo.."></a></footer>
+<dialog id="pic" aria-label="연하장 이미지"></dialog>
+<script>
+const $ = q => document.querySelector(q), app = $('#app'), scr = $('#scr');
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const track = event => dataLayer.push({ event });                             // counts only: never names or words
+const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname), API = LOCAL ? 'http://localhost:8000' : 'https://api-production-3eebbba7.up.railway.app';
+const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const KEY = 'seyo-yeonha-2026-3', SOUND = '/yeonha/my-voice', wait = ms => new Promise(r => setTimeout(r, ms));
+let device = read('seyo-device'); if (!device) keep('seyo-device', device = crypto.randomUUID?.() || String(Math.random()).slice(2) + Date.now());
+
+const HELLO = '야, 나 올해야. 나 이제 곧 가.\n가기 전에 하나만 물어보자.\n올해 제일 잘한 일 뭐야?', FIRST = ['그만둔 거', '안 그만둔 거', '음, 없는데'];
+const fresh = () => ({ talk: [{ role: 'assistant', text: HELLO }], picks: FIRST, asks: true });
+let me = read(KEY) || fresh(), run = 0;                                       // run: goes up when a screen is left, so late answers for it are dropped
+
+/* ── sound ── */
+let ctx, call;
+const wake = () => { if (!ctx) { try { navigator.audioSession.type = 'playback'; } catch {} ctx = new (window.AudioContext || webkitAudioContext)(); } if (ctx.state !== 'running') ctx.resume(); };
+const tone = (fs, at, len, vol = .05, type = 'sine') => { if (!ctx) return; const t = ctx.currentTime + at, g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .008); g.gain.setValueAtTime(vol, t + len - .02); g.gain.linearRampToValueAtTime(0, t + len); g.connect(ctx.destination); for (const f of fs) { const o = ctx.createOscillator(); o.type = type; o.frequency.value = f; o.connect(g); o.start(t); o.stop(t + len); } };
+const ROW = [697, 770, 852, 941], COL = [1209, 1336, 1477], PAD = '123456789*0#';
+const press = k => { const n = PAD.indexOf(k); n < 0 ? tone([1050], 0, .05, .03) : tone([ROW[n / 3 | 0], COL[n % 3]], 0, .11, .035); };
+const ding = () => { tone([1319], 0, .1, .06, 'square'); tone([1760], .13, .22, .06, 'square'); navigator.vibrate?.(80); };
+const RING = [[659, 1], [784, 1], [988, 1], [1175, 2], [988, 1], [1175, 1], [1319, 3], [0, 2], [659, 1], [784, 1], [988, 1], [1175, 2], [880, 1], [988, 3]];
+const ring = () => { let t = 0; for (const [f, n] of RING) { if (f) tone([f], t, n * .115 - .02, .045, 'square'); t += n * .115; } navigator.vibrate?.([300, 150, 300]); };
+/* a voice down a bad line: narrow band, a ringing comb, clipping, hiss */
+const LINE = { tel: .9, metal: .6, hiss: .35 };
+function line(c, src, out) {
+  const F = (type, f, q = .8, g = 0) => { const n = c.createBiquadFilter(); n.type = type; n.frequency.value = f; n.Q.value = q; n.gain.value = g; return n; }, G = v => { const n = c.createGain(); n.gain.value = v; return n; }, o = LINE;
+  const hp = F('highpass', 60 + 440 * o.tel), hp2 = F('highpass', 60 + 440 * o.tel), top = 9000 - 6900 * o.tel, lp = F('lowpass', top), lp2 = F('lowpass', top), mid = F('peaking', 1700, 1, 9 * o.tel);
+  const comb = c.createDelay(.05), back = G(.82 * o.metal), wet = G(1.1 * o.metal), drive = G(.7 + 1.5 * o.tel), clip = c.createWaveShaper(), end = G(.66 - .18 * o.metal);
+  const curve = new Float32Array(1025); for (let i = 0; i < 1025; i++) curve[i] = Math.tanh((i / 512 - 1) * 2); clip.curve = curve; comb.delayTime.value = .0046;
+  src.connect(hp).connect(hp2).connect(mid).connect(drive); mid.connect(comb); comb.connect(back).connect(comb); comb.connect(wet).connect(drive); drive.connect(clip).connect(lp).connect(lp2).connect(end).connect(out);
+  const b = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const n = c.createBufferSource(), ng = G(.05 * o.hiss); n.buffer = b; n.loop = true; n.connect(ng).connect(lp); n.start(); return n;
+}
+
+/* ── the server ── */
+async function post(path, body, ms) {
+  let r; try { r = await fetch(API + '/yeonha/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Device-Id': device }, body: JSON.stringify(body), signal: AbortSignal.timeout(ms) }); } catch { throw Error('통화권을 벗어났어요. 잠시 후 다시 해 주세요'); }
+  if (!r.ok) { const d = (await r.json().catch(() => ({}))).detail; throw Error(typeof d === 'string' ? d : '잠깐 끊겼어요. 다시 해 주세요'); } return r.json();
+}
+let script;                                                                   // written while the name is being typed
+const write = () => script = post('script', { messages: me.talk.slice(0, 10) }, 80000).then(r => { me.script = r.script; keep(KEY, me); return r.script; });
+
+/* ── the LCD: a screen says what it shows, what its three soft keys do, and what the rows are ── */
+let keys = {}, rows = [], sel = 0;
+function screen({ title, left, mid, right, on = {} }) { run++; scr.replaceChildren(); rows = []; sel = 0; $('#ttl').textContent = title; $('#lsk').textContent = left?.[0] || ''; $('#csk').textContent = mid?.[0] || ''; $('#rsk').textContent = right?.[0] || ''; keys = { L: left?.[1], ok: mid?.[1], R: right?.[1], ...on }; document.querySelectorAll('.lit').forEach(k => k.classList.remove('lit')); return run; }
+const pick = n => { rows.forEach((r, i) => r.b.classList.toggle('on', i === n)); sel = n; rows[n]?.b.scrollIntoView({ block: 'nearest' }); };
+function list(items) { const box = el('div', 'rows'); rows = items.map(([t, go], i) => { const b = el('button'); b.append(el('span', '', i + 1 + '.'), el('span', '', t)); b.onclick = () => { wake(); press(String(i + 1)); go(); }; box.append(b); return { b, go }; }); scr.append(box); pick(0); }
+const steps = () => me.talk.filter(m => m.role === 'user').length;
+
+function chat(note) {
+  const n = steps(), naming = me.asks && !me.picks.length, r = screen({ title: `문자 ${Math.min(n + 1, 6)}/6`, left: me.asks && !naming ? ['쓰기', () => type()] : null, mid: ['확인', () => rows[sel]?.go()], right: n ? ['처음', restart] : null });
+  const log = el('div', 'log'); log.setAttribute('aria-live', 'polite'); me.talk.slice(-5).forEach(m => log.append(el('p', m.role === 'user' ? 'me' : '', m.text))); if (note) log.append(el('p', 'fade', note)); scr.append(log);
+  if (naming) type(true); else if (me.asks) list([...me.picks.map(t => [t, () => send(t)]), ['직접 쓰기', () => type()]]);
+  log.scrollTop = 1e6; return { r, log };
+}
+function type(naming) {
+  scr.querySelector('.rows')?.remove(); rows = []; const f = el('form', 'type'), t = el('input'), b = el('button', '', '보내기'); t.maxLength = naming ? 12 : 60; t.placeholder = naming ? '내 이름이나 별명' : '여기에 쓰기'; t.enterKeyHint = 'send'; t.autocomplete = 'off'; t.setAttribute('aria-label', t.placeholder);
+  f.append(t, b); f.onsubmit = e => { e.preventDefault(); wake(); if (t.value.trim()) { t.blur(); send(t.value.trim()); } else t.focus(); }; scr.append(f); keys.ok = () => f.requestSubmit(); keys.R = naming ? restart : () => { t.blur(); chat(); }; $('#rsk').textContent = naming ? '처음' : '뒤로'; $('#lsk').textContent = ''; keys.L = null; if (!naming) t.focus(); $('.log').scrollTop = 1e6;
+}
+async function send(text) {
+  if (!me.asks) return; if (!steps()) track('yeonha_start'); me.talk.push({ role: 'user', text }); me.asks = false; const n = steps(); if (n === 5) { me.gift = text; write().catch(() => {}); } if (n === 6) me.name = text;
+  const { r, log } = chat(), dots = el('p', 'blink', '...'); log.append(dots); log.scrollTop = 1e6;
+  try {
+    const [a] = await Promise.all([post('chat', { messages: me.talk }, 25000), wait(900)]); if (r !== run) return;
+    me.talk.push({ role: 'assistant', text: `${a.react}\n${a.ask}` }); me.picks = a.picks; me.asks = !a.done; keep(KEY, me); ding(); chat(); if (a.done) { const q = run; await wait(1700); if (q === run) dial(); }
+  } catch (e) { if (r !== run) return; me.talk.pop(); me.asks = true; chat(e.message); }
+}
+const restart = () => { run++; script = voice = null; me = fresh(); keep(KEY, null); caches?.delete('yeonha').catch(() => {}); chat(); };
+
+/* ── the call ── */
+const N = 23, cl = v => Math.max(0, Math.min(1, v));
+const star = (x, y, r = .98, f = .45) => { const ax = .809017, ay = -.587785; x = Math.abs(x); let d = 2 * Math.max(ax * x + ay * y, 0); x -= d * ax; y -= d * ay; d = 2 * Math.max(-ax * x + ay * y, 0); x += d * ax; y -= d * ay; x = Math.abs(x); y -= r; const bx = f * -ay, by = f * ax - 1, h = Math.max(0, Math.min(r, (x * bx + y * by) / (bx * bx + by * by))); return Math.hypot(x - bx * h, y - by * h) * Math.sign(y * bx - x * by); };
+const SHAPE = Float32Array.from({ length: N * N }, (_, k) => cl(-star(((k % N) + .5) / N * 2 - 1, .06 + 1 - ((k / N | 0) + .5) / N * 2) / .3));
+function dots(g, size, level, x0 = 0, y0 = 0, col = '#18270A') { const s = size / N; g.fillStyle = col; for (let k = 0; k < N * N; k++) { const v = SHAPE[k]; if (!v) continue; const r = Math.round(s * (.16 + v * (.3 + .62 * level)) * 2) / 2; const x = x0 + (k % N + .5) * s, y = y0 + ((k / N | 0) + .5) * s; g.fillRect(x - r / 2, y - r / 2, r, r); } }   // square dots: this is an LCD
+const starBox = px => { const c = el('canvas'), d = Math.min(devicePixelRatio || 1, 3); c.width = c.height = px * d; c.style.width = c.style.height = px + 'px'; c.draw = v => { const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); dots(g, c.width, v); }; c.draw(.4); return c; };
+const starPx = () => 92;
+
+let voice;                                                                    // the call being made: closing the phone doesn't start another
+async function dial() {
+  const r = screen({ title: '올해', right: ['처음', restart] }), box = el('div', 'mid'), s = starBox(starPx()), t = el('p', '', '전화 거는 중'), m = el('p', 'fade', '소리를 켜 주세요'); box.append(s, t, m); scr.append(box);
+  const t0 = performance.now(), beat = setInterval(() => { if (r !== run) return clearInterval(beat); const k = (performance.now() - t0) / 500 | 0; s.draw([.1, .35, .65, .35][k % 4]); t.textContent = '전화 거는 중' + '.'.repeat(k % 4); }, 250);
+  try {
+    const go = async () => post('voice', { script: me.script || await (script || write()), name: me.name || '' }, 80000), a = await (voice ||= go().catch(e => { script = null; return go(); })).catch(e => { voice = null; throw e; });
+    if (r !== run) return; const { audio, ...card } = a, bytes = Uint8Array.from(atob(audio), c => c.charCodeAt(0)); voice = null; me.card = card; keep(KEY, me); sound = bytes.buffer;
+    try { await (await caches.open('yeonha')).put(SOUND, new Response(bytes)); } catch {} if (r === run) incoming();
+  } catch (e) { if (r !== run) return; screen({ title: '올해', mid: ['다시', dial], right: ['처음', restart], on: { call: dial } }); const b = el('div', 'mid'); b.append(el('p', '', e.message)); scr.append(b); $('.call').classList.add('lit'); } finally { clearInterval(beat); }
+}
+let sound, buffer;                                                            // the voice as it came, and decoded
+async function load() { if (buffer) return buffer; if (!sound) { const hit = await (await caches.open('yeonha')).match(SOUND); if (!hit) throw Error('none'); sound = await hit.arrayBuffer(); } return buffer = await ctx.decodeAudioData(sound.slice(0)); }
+function incoming() {
+  buffer = null; const r = screen({ title: '전화 왔어요', left: ['받기', answer], mid: ['받기', answer], on: { call: answer } }), b = el('div', 'mid'), s = starBox(starPx()); s.classList.add('shake'); s.draw(1); b.append(s, el('p', 'big', '올해'), el('p', 'blink', '통화 버튼을 눌러 받기')); scr.append(b); $('.call').classList.add('lit'); track('yeonha_ring');
+  ring(); const i = setInterval(() => r === run ? ring() : clearInterval(i), 3400);
+}
+async function answer() {
+  wake(); const r = screen({ title: '00:00', mid: ['끊기', () => hang(r)], on: { call: null, end: () => hang(r) } }), b = el('div', 'mid'), s = starBox(Math.round(starPx() * .8)), t = el('p', 'sub', '...'); t.style.minHeight = '3em'; t.setAttribute('aria-live', 'polite'); b.append(s, t); scr.append(b);
+  let buf; try { buf = await load(); } catch { if (r === run) { sound = null; dial(); } return; } if (r !== run) return;
+  const src = ctx.createBufferSource(), an = ctx.createAnalyser(), d = new Float32Array(1024), L = me.card.lines, sum = L.map(x => x.length + 4), all = sum.reduce((a, c) => a + c); let acc = 0; const ends = sum.map(x => (acc += x) / all);
+  src.buffer = buf; an.fftSize = 1024; an.connect(ctx.destination); const hiss = line(ctx, src, an), t0 = ctx.currentTime + .5; src.start(t0); call = { src, hiss }; src.onended = () => hang(r);
+  const tick = () => { if (r !== run) return; const at = Math.max(0, ctx.currentTime - t0); an.getFloatTimeDomainData(d); let e = 0; for (const v of d) e += v * v; s.draw(cl(Math.sqrt(e / 1024) * 3.2)); const k = ends.findIndex(x => at / buf.duration < x), say = at ? L[k < 0 ? L.length - 1 : k] : '...'; if (t.textContent !== say) t.textContent = say; $('#ttl').textContent = `${String(at / 60 | 0).padStart(2, 0)}:${String(at % 60 | 0).padStart(2, 0)}`; requestAnimationFrame(tick); }; tick();
+}
+const drop = () => { if (!call) return; call.src.onended = null; try { call.src.stop(); } catch {} call.hiss.stop(); call = null; };
+async function hang(r) {
+  if (r !== run) return; drop(); for (let i = 0; i < 3; i++) tone([480, 620], i * .42, .22, .05);
+  const q = screen({ title: '올해' }), b = el('div', 'mid'); b.append(el('p', '', '통화가 끝났어요')); scr.append(b); if (me.heard) return setTimeout(() => q === run && menu(), 1300);
+  me.heard = true; keep(KEY, me); track('yeonha_done'); await wait(2100); if (q === run) { ding(); mail(); }
+}
+/* the words they wrote for someone else, delivered to them */
+function mail() { screen({ title: '새 문자 1', mid: ['읽기', gift], on: { call: gift } }); const b = el('div', 'mid'); b.append(el('p', 'big blink', '✉'), el('p', '', '새 문자가 왔어요'), el('p', 'fade', `보낸 사람: ${me.name}`)); scr.append(b); }
+function gift() { screen({ title: '받은 문자', mid: ['확인', menu] }); const b = el('div', 'mid left'), d = new Date(); b.append(el('p', 'fade', `보낸 사람: ${me.name}\n받는 사람: ${me.name}`), el('p', me.gift.length > 34 ? 'sub' : 'big', me.gift)); b.firstChild.style.whiteSpace = 'pre-line'; scr.append(b); }
+function menu(note) {
+  screen({ title: '보관함', mid: ['확인', () => rows[sel].go()], right: ['처음', restart] }); const l = el('div', 'log'); l.append(el('p', 'fade', note || '받은 보이스 1개')); scr.append(l);
+  list([['보이스 다시 듣기', answer], ['받은 문자 보기', gift], ['보이스 저장', saveVoice], ['이미지 저장', savePic], ['친구한테 알려주기', share]]);
+}
+
+/* ── keeping it ── */
+const hand = async (file, text) => { if (navigator.canShare?.({ files: [file] }) && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ files: [file], text }); } catch {} return; } const a = el('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); };
+async function record() {                                                     // the call with the line on it, as a small WAV
+  const buf = await load(), R = 16000, o = new OfflineAudioContext(1, Math.ceil((buf.duration + .4) * R), R), src = o.createBufferSource(); src.buffer = buf; line(o, src, o.destination); src.start(.2); const d = (await o.startRendering()).getChannelData(0), v = new DataView(new ArrayBuffer(44 + d.length * 2)), w = (p, t) => [...t].forEach((c, i) => v.setUint8(p + i, c.charCodeAt(0)));
+  w(0, 'RIFF'); v.setUint32(4, 36 + d.length * 2, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, R, true); v.setUint32(28, R * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, d.length * 2, true); d.forEach((x, i) => v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, x)) * 32767, true));
+  return new File([v], '2026-보이스연하장.wav', { type: 'audio/wav' });
+}
+async function saveVoice() { const r = run; try { const f = await record(); track('yeonha_save'); if (r === run) await hand(f); } catch { if (r === run) menu('보이스를 저장하지 못했어요'); } }
+const img = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+async function draw() {                                                       // a story-sized card, 1080 x 1920: the text message, big
+  const c = el('canvas'), g = c.getContext('2d'), W = 1080, M = 84; c.width = W; c.height = 1920; await Promise.all(['400 40px Galmuri14', '700 40px "Pretendard Variable"', '500 40px "Pretendard Variable"'].map(f => document.fonts.load(f, '가나다')));
+  const wrap = (t, w) => { const out = ['']; for (const x of t.split(/(?<=\s)/)) { let i = out.length - 1; if (g.measureText(out[i] + x.trimEnd()).width <= w) { out[i] += x; continue; } if (out[i]) out.push(''); for (const ch of x) { i = out.length - 1; if (g.measureText(out[i] + ch).width > w) out.push(ch); else out[i] += ch; } } return out; };
+  g.fillStyle = '#fff'; g.fillRect(0, 0, W, 1920); try { const f = await img('/assets/img/from-2026-dots.svg'), h = 118, w = h * f.width / f.height; g.drawImage(f, (W - w) / 2, 84, w, h); } catch {}
+  const X = M, Y = 256, BW = W - M * 2, BH = 1400, box = (x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); };
+  g.fillStyle = '#141619'; box(X, Y, BW, BH, [96, 96, 48, 48]); const lg = g.createRadialGradient(W / 2, Y + 640, 200, W / 2, Y + 700, 980); lg.addColorStop(0, '#B4E04A'); lg.addColorStop(1, '#8CC62B'); g.fillStyle = lg; box(X + 30, Y + 30, BW - 60, BH - 60, [70, 70, 26, 26]);
+  g.fillStyle = '#18270A'; const ft = (t, x, y, s) => { g.lineWidth = s * .032; g.strokeStyle = g.fillStyle; g.fillText(t, x, y); g.strokeText(t, x, y); }, px = (s, t, x, y) => { g.font = `400 ${s}px Galmuri14`; ft(t, x, y, s); }, L = X + 84; px(42, '받은 문자', L, Y + 124); g.textAlign = 'right'; px(42, '2026', X + BW - 84, Y + 124); g.textAlign = 'left'; g.fillRect(L, Y + 152, BW - 168, 5);
+  g.globalAlpha = .66; px(38, `보낸 사람: ${me.name}`, L, Y + 224); px(38, `받는 사람: ${me.name}`, L, Y + 280); g.globalAlpha = 1; let s = 120, ls; do { g.font = `400 ${s}px Galmuri14`; ls = wrap(me.gift, BW - 168); if (ls.length * s * 1.36 <= 860) break; s -= 4; } while (s > 40); ls.forEach((t, i) => ft(t, L, Y + 380 + s + i * s * 1.36, s));
+  try { const l = await img('/assets/img/made-by-seyo.svg'), h = 40; g.drawImage(l, M, 1780, h * l.width / l.height, h); } catch {} g.fillStyle = '#6E6E73'; g.font = '500 34px "Pretendard Variable"'; g.textAlign = 'right'; g.fillText('sayitseyo.kr/yeonha', W - M, 1808);
+  return new File([await new Promise(r => c.toBlob(r, 'image/png'))], '2026-연하장.png', { type: 'image/png' });
+}
+async function savePic() { const f = await draw(), d = $('#pic'), i = new Image(), a = el('button', 'do', '저장하기'), x = el('button', '', '닫기'); i.src = URL.createObjectURL(f); i.alt = `받은 문자. ${me.gift}`; a.onclick = () => { track('yeonha_save'); hand(f); }; x.onclick = () => d.close(); d.replaceChildren(i, a, x); d.showModal(); }
+async function share() { const url = `${location.origin}/yeonha/`, text = `올해한테서 전화 왔어. 너한테도 할 말 있대`; track('yeonha_share'); if (navigator.share) { try { await navigator.share({ text, url }); } catch {} return; } try { await navigator.clipboard.writeText(`${text}\n${url}`); menu('링크를 복사했어요'); } catch { menu('링크를 복사하지 못했어요'); } }
+
+/* ── the keys ── */
+const SPOT = [['L', 20, 22, 104, 36, '왼쪽 버튼'], ['R', 236, 22, 104, 36, '오른쪽 버튼'], ['call', 20, 68, 104, 36, '통화'], ['end', 236, 68, 104, 36, '끊기'], ['up', 139, 22, 82, 41, '위', 'up'], ['dn', 139, 63, 82, 41, '아래', 'dn'], ['ok', 161, 44, 38, 38, '확인', 'round'], ...[...PAD].map((k, i) => [k, 20 + i % 3 * 110, 116 + (i / 3 | 0) * 44, 100, 36, k])];   // where the keys are on the render
+for (const [k, x, y, w, h, name, cls = ''] of SPOT) { const b = el('button', 'key ' + (k === 'call' ? 'call' : cls)); b.dataset.k = k; b.setAttribute('aria-label', name); for (const [p, v] of [['x', x], ['y', y], ['w', w], ['h', h]]) b.style.setProperty('--' + p, v); $('.base').append(b); }
+const fit = () => { const top = $('.head').offsetHeight; document.documentElement.style.setProperty('--k', Math.min((innerWidth - 24) / 360, (app.clientHeight - top - 20) / 634, 1.2).toFixed(4)); }; fit(); addEventListener('resize', () => { if (document.activeElement?.tagName !== 'INPUT') fit(); });
+function hit(k) { wake(); if (k === 'end' && !keys.end) return shut(); press(k); if (k === 'up' || k === 'dn') { if (rows.length) pick((sel + (k === 'up' ? rows.length - 1 : 1)) % rows.length); else { const l = scr.querySelector('.log'); if (l) l.scrollTop += k === 'up' ? -60 : 60; } return; } const n = +k; if (n && rows[n - 1]) { pick(n - 1); return rows[n - 1].go(); } keys[k === 'call' && !('call' in keys) ? 'ok' : k]?.(); }
+document.querySelectorAll('[data-k]').forEach(b => b.onclick = () => hit(b.dataset.k)); [['#lsk', 'L'], ['#csk', 'ok'], ['#rsk', 'R']].forEach(([q, k]) => $(q).onclick = () => hit(k));
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' || $('#pic').open || !app.classList.contains('open') || e.ctrlKey || e.metaKey) return; const k = { ArrowUp: 'up', ArrowDown: 'dn', Enter: 'ok' }[e.key] || (PAD.includes(e.key) ? e.key : ''); if (!k || (k === 'ok' && e.target.tagName === 'BUTTON')) return; e.preventDefault(); const b = $(`[data-k="${k}"]`); b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 110); hit(k); });
+
+/* ── opening ── */
+const time = () => { const d = new Date(); $('#clk').textContent = `${d.getHours()}:${String(d.getMinutes()).padStart(2, 0)}`; }; time(); setInterval(time, 10000);
+const face = () => { $('.intro h1').innerHTML = me.card ? '올해가 남긴<br>보이스가 있어요' : '올해한테서<br>문자가 왔어요'; $('.intro p').textContent = me.card ? '폴더를 열면 다시 들을 수 있어요' : '떠나기 전에 꼭 해주고 싶은 말이 있대요'; $('#cov').textContent = me.card ? '보이스 1' : '새 문자 1'; }; face();
+function shut() {                                                             // hangs up, keeps the place, folds the lid
+  run++; drop(); document.activeElement?.blur(); face(); fit(); app.classList.remove('open'); $('.base').inert = $('.front').inert = true; $('.cover').inert = false; $('.cover').focus({ preventScroll: true }); setTimeout(() => { tone([140], 0, .05, .1, 'square'); navigator.vibrate?.(20); }, 430);
+}
+$('.shut').onclick = () => { wake(); shut(); }; addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#pic').open && app.classList.contains('open')) shut(); });
+$('.phone').inert = false; $('.base').inert = $('.front').inert = true;
+$('.cover').onclick = () => { wake(); tone([300], 0, .03, .08, 'square'); app.classList.add('open'); $('.base').inert = $('.front').inert = false; $('.cover').inert = true; setTimeout(() => { tone([180], 0, .04, .08, 'square'); if (!me.card) ding(); }, 520); if (me.card) me.heard ? menu() : incoming(); else if (steps() === 6) dial(); else { if (!me.asks) { if (me.talk.at(-1).role === 'user') me.talk.pop(); me.asks = true; } if (steps() === 5 && !me.script) write().catch(() => {}); chat(); } };
+</script>
 </body>
 </html>

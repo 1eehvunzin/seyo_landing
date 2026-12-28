@@ -104,25 +104,22 @@
     .scene { position: relative; isolation: isolate; width: min(1360px, 100% - 48px); margin-inline: auto; padding: clamp(190px, 32svh, 320px) 0 clamp(40px, 7svh, 72px); text-align: center; }
     .say { display: block; width: clamp(210px, min(27vw, 32svh), 380px); height: auto; margin: 0 auto; }
     /* ── made by seyo.. : one centred column. Title and phones share the first screen, the app follows close below ── */
-    /* ── made by seyo.. : a select screen in one view. The two lines are the menu, all type hangs from one left edge;
-          the phone answers on the right ── */
-    .made { --ph: min(100svh - 150px, 46vw, 680px); --gap: calc(var(--ph) * .7); --h: 36px;   /* --h: height of seyo.. in both logos */
-      display: grid; grid-template-columns: 340px 1fr; align-items: center; gap: 0 40px; min-height: max(600px, 100svh); padding: 74px 0 0 max(40px, 50% - 600px); }
-    .pick { display: block; width: 100%; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; opacity: .32; transition: opacity .35s; }
-    .pick:hover { opacity: .6; } .pick[aria-expanded="true"] { opacity: 1; cursor: default; }
-    .pick > img { display: block; width: calc(var(--h) * 6.7); height: auto; }
-    .si { position: relative; display: block; width: calc(var(--h) * 8.436); height: calc(var(--h) * 2.7); }   /* sizes and gap as in say-it-seyo-mark.png */
-    .si img { position: absolute; } .si img:first-child { left: 0; top: 0; width: calc(var(--h) * 5.107); height: auto; }
-    .si img:last-child { left: calc(var(--h) * 5.313); top: calc(var(--h) * 1.111); height: var(--h); width: auto; opacity: .69; }
-    .pick ~ .pick { margin-top: 36px; }
-    .panel { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .5s cubic-bezier(.22, 1, .3, 1), opacity .35s, visibility .35s; }
-    .panel[inert] { grid-template-rows: 0fr; opacity: 0; visibility: hidden; }
-    .panel > div { min-height: 0; overflow: hidden; }
-    .panel p { margin: 0; padding-top: 22px; color: var(--ink2); font-size: 18px; line-height: 1.65; letter-spacing: -0.03em; }
+    /* ── made by seyo.. : a select screen in one view. One column of words on the left, the phone on the right,
+          Say it, seyo.. lying large behind the lower left ── */
+    .made { --ph: min(100svh - 150px, 46vw, 680px); --gap: calc(var(--ph) * .7); --side: max(88px, 50% - 600px);
+      position: relative; overflow: clip; display: grid; grid-template-columns: 340px 1fr; align-items: center; gap: 0 40px; min-height: max(600px, 100svh); padding: 74px 0 0 var(--side); }
+    .panel { grid-area: 1 / 1; z-index: 1; margin-bottom: 13svh; transition: opacity .45s, transform .7s cubic-bezier(.22, 1, .3, 1), visibility .45s; }
+    .panel[inert] { opacity: 0; visibility: hidden; transform: translateY(14px); }
+    .panel h3 { display: flex; align-items: center; height: 48px; margin: 0; font-size: 34px; font-weight: 700; line-height: 1; letter-spacing: -0.05em; white-space: nowrap; }
+    .panel h3 img { display: block; width: 290px; height: auto; }
+    .panel p { margin: 0; padding-top: 18px; color: var(--ink2); font-size: 18px; line-height: 1.65; letter-spacing: -0.03em; }
     .panel .btn { margin-top: 24px; }
     .panel small { display: block; margin-top: 14px; color: var(--sub); font-size: 14px; line-height: 1.5; letter-spacing: -0.02em; }
+    .wall { --h: min(6.4vw, 11.5svh); position: absolute; left: -1vw; bottom: 0; width: calc(var(--h) * 8.436); height: calc(var(--h) * 2.6); opacity: .13; pointer-events: none; }   /* sizes and gap as in say-it-seyo-mark.png */
+    .wall img { position: absolute; left: 0; top: 0; width: calc(var(--h) * 5.107); height: auto; }
+    .wall img:last-child { left: calc(var(--h) * 5.313); top: calc(var(--h) * 1.111); width: auto; height: var(--h); opacity: .69; }
 
-    .stage { --at: 0; position: relative; align-self: stretch; display: grid; place-items: center; overflow: clip; perspective: 1400px; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+    .stage { --at: 0; grid-area: 1 / 2; position: relative; align-self: stretch; display: grid; place-items: center; overflow: clip; perspective: 1400px; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
     .stage:active { cursor: grabbing; }
     .ph { --d: calc(var(--i) - var(--at)); position: relative; grid-area: 1 / 1; height: var(--ph); aspect-ratio: 450 / 920; opacity: clamp(0, 1 + var(--d) * 1.6, 1); transform: translateX(calc(var(--d) * var(--gap))) scale(calc(1 - .26 * clamp(0, max(var(--d), -1 * var(--d)), 1))) rotateY(calc(clamp(-1, var(--d), 1) * -28deg)); z-index: calc(10 - max(var(--d), -1 * var(--d))); transition: transform .7s cubic-bezier(.22, 1, .3, 1), opacity .5s; }
     .stage.drag .ph { transition: none; }
@@ -130,10 +127,14 @@
     .ph .sc { left: 5.33%; top: 2.5%; width: 89.34%; height: 95%; object-fit: cover; border-radius: 13.7% / 6.3%; }
     .ph div.sc { display: grid; place-items: center; background: #fff; }
     .ph .bz { inset: 0; width: 100%; height: 100%; max-width: none; }
-    .arr { position: absolute; z-index: 20; top: calc(50% - 26px); left: calc(50% - 26px); display: grid; place-items: center; width: 52px; height: 52px; padding: 0; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 4px 20px rgba(60, 70, 110, .16); cursor: pointer; transition: box-shadow .2s; }
-    .arr[hidden] { display: none; } .arr:hover { box-shadow: 0 6px 26px rgba(60, 70, 110, .28); }
-    .arr svg { width: 24px; height: 24px; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-    .prev { translate: calc(var(--ph) * -.245 - 52px); } .next { translate: calc(var(--ph) * .245 + 52px); }   /* just off the phone's edge */
+    /* the way on: the stage darkens toward the edge you can go to; the whole band is the button */
+    .arr { position: absolute; z-index: 20; grid-row: 1; top: 0; bottom: 0; width: clamp(120px, 13vw, 220px); display: grid; align-items: center; padding: 0 28px; border: 0; background: none; cursor: pointer; }
+    .arr[hidden] { display: none; }
+    .arr::before { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--to), rgba(12, 12, 20, .56), rgba(12, 12, 20, .3) 32%, rgba(12, 12, 20, .09) 66%, transparent); -webkit-mask: linear-gradient(transparent, #000 24%, #000 76%, transparent); mask: linear-gradient(transparent, #000 24%, #000 76%, transparent); opacity: .85; transition: opacity .25s; }
+    .arr:hover::before { opacity: 1; }
+    .arr svg { position: relative; width: 36px; height: 36px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s; }
+    .prev { --to: 90deg; left: 0; width: min(var(--side) - 12px, 170px); justify-items: start; } .next { --to: 270deg; right: 0; justify-items: end; }
+    .prev:hover svg { transform: translateX(-4px); } .next:hover svg { transform: translateX(4px); }
     .star { width: 62%; aspect-ratio: 1; background: url(assets/img/say-it-seyo-star.webp) 50% / contain no-repeat; }
 
     .rv { opacity: 0; transform: translateY(18px); transition: opacity .9s ease, transform .9s ease; }
@@ -179,7 +180,7 @@
     @media (prefers-reduced-motion: reduce) {
       .rv { opacity: 1; transform: none; transition: none; }
       .letter[open] .paper, .letter[open] .turn, .letter::backdrop { animation: none; }
-      .ph, .panel, .pick { transition: none; }
+      .ph, .panel { transition: none; }
       .hint svg, .spin svg { animation: none; }
       html { scroll-behavior: auto; }
     }
@@ -194,16 +195,16 @@
       @media (max-width: 350px) { .bar { padding-inline: 14px; } .bar nav { gap: 6px; } .bar a.cta-sm { padding: 0 12px; } .bar .x { display: none; } }
     }
 
-    /* narrow: the menu lies across the top, its words under the phone */
+    /* narrow: the name above the phone, its words under it */
     @media (max-width: 899px) {
-      .made { --ph: clamp(230px, min(100svh - 374px, 128vw), 660px); --gap: max(var(--ph) * .53, 36vw); --h: clamp(17px, 4.7vw, 30px); grid-template: auto auto auto / 1fr 1fr; align-content: center; gap: 0; padding: 78px 0 20px; }
-      .side { display: contents; }
-      .pick, .pick ~ .pick { grid-row: 1; display: grid; place-items: center; height: calc(var(--h) * 2.7 + 12px); margin: 0; }
-      .pick:first-child { justify-items: end; padding-right: 7vw; } .pick ~ .pick { justify-items: start; }
-      .stage { grid-area: 2 / 1 / 3 / 3; padding: 8px 0 16px; } .ph { opacity: 1; }
-      .arr { top: calc(50% - 22px); left: auto; width: 44px; height: 44px; translate: none; } .prev { left: 14px; } .next { right: 14px; }
-      .panel { grid-area: 3 / 1 / 4 / 3; text-align: center; } .panel[inert] { grid-template-rows: 1fr; }
+      .made { --ph: clamp(230px, min(100svh - 374px, 128vw), 660px); --gap: max(var(--ph) * .53, 36vw); grid-template: auto auto auto / 1fr; align-content: center; gap: 0; padding: 82px 0 20px; }
+      .panel { grid-area: 1 / 1 / 4 / 2; display: grid; grid-template-rows: subgrid; justify-items: center; margin: 0; text-align: center; pointer-events: none; }
+      .panel > * { pointer-events: auto; } .panel > div { grid-row: 3; }
+      .panel h3 { height: 50px; font-size: clamp(25px, 7.4vw, 34px); } .panel h3 img { width: clamp(200px, 56vw, 270px); }
+      .stage { grid-area: 2 / 1; padding: 8px 0 16px; } .ph { opacity: 1; }
       .panel p { padding: 0; font-size: 16px; line-height: 1.55; } .panel .btn { margin-top: 14px; } .panel small { margin-top: 10px; font-size: 13px; }
+      .wall { --h: 13.5vw; left: -3vw; opacity: .08; }
+      .arr, .prev { grid-row: 2 / 3; width: 76px; padding: 0 10px; } .arr svg { width: 30px; height: 30px; }
     }
   </style>
   <!-- Vercel Web Analytics -->
@@ -240,29 +241,41 @@
   <section class="what" id="what" aria-label="세요가 하는 일" tabindex="-1">
     <!-- made by seyo..: 세요가 직접 만든 앱 -->
     <div class="made" id="made">
-    <!-- 선택창: 왼쪽에서 라인을 고르면 오른쪽 폰이 바뀐다. 글자는 전부 왼쪽 한 줄에만 -->
+    <!-- 폰을 넘기면 왼쪽 말이 바뀐다. 큰 로고는 배경 -->
     <h2 class="sr" id="made-h">세요가 직접 만든 앱, 그리고 다음 메이커의 자리</h2>
-    <div class="side">
-      <button class="pick" type="button" data-pick="0" aria-controls="line-0"><img src="assets/img/made-by-seyo.svg" width="200" height="30" alt="made by seyo.."></button>
-      <div class="panel" id="line-0" data-at="0"><div>
+    <div class="wall" aria-hidden="true"><img src="assets/img/sayit-dots.png" alt=""><img src="assets/img/wordmark.svg" alt=""></div>
+    <div class="panel" data-at="0">
+      <h3><img src="assets/img/made-by-seyo.svg" width="200" height="30" alt="made by seyo.."></h3>
+      <div>
         <p>하나를 만들어도 매일 쓰고 싶을 만큼<br>다듬고, 그다음에 이름을 붙입니다.</p>
         <a class="btn" href="/news/" data-cta="news">뉴스 찾아주세요 써보기</a>
-        <small>19만 번 보고, 1천 명 넘게 시작했어요</small>
-      </div></div>
-      <button class="pick" type="button" data-pick="1" aria-controls="line-1"><span class="si"><img src="assets/img/sayit-dots.png" alt="Say it,"><img src="assets/img/wordmark.svg" alt="seyo.."></span></button>
-      <div class="panel" id="line-1" data-at="1" inert><div>
-        <p>다음 자리는 당신의 앱.<br>2주 동안 같이 다듬어 내놓아요.</p>
+        <small>조회수 19만+, 방문자수 9천+</small>
+      </div>
+    </div>
+    <div class="panel" data-at="1" inert>
+      <h3><img src="assets/img/made-by-seyo.svg" width="200" height="30" alt="made by seyo.."></h3>
+      <div>
+        <p>올해가 떠나기 전에 전화를 걸어요.<br>꼭 해주고 싶은 말이 있대요.</p>
+        <a class="btn" href="/yeonha/" data-cta="yeonha">보이스 연하장 받기</a>
+        <small>소리를 켜고 받아주세요</small>
+      </div>
+    </div>
+    <div class="panel" data-at="2" inert>
+      <h3>다음 자리는 당신의 앱</h3>
+      <div>
+        <p>당신이 만들고, 세요와 함께 내놓아요.<br>2주 동안 같이 다듬어요.</p>
         <button class="btn" type="button" data-letter data-cta="seat-apply">메이커 1기 지원하기</button>
         <small>아이디어만 있어도 괜찮아요</small>
-      </div></div>
+      </div>
     </div>
     <div class="stage" id="stage">
       <div class="ph" style="--i:0"><img class="sc" src="assets/img/news-topics.png" width="804" height="1748" alt="뉴스 찾아주세요에서 관심 주제를 고르는 화면" draggable="false"><img class="bz" src="assets/img/iphone-17-pro.png" alt="" draggable="false"></div>
-      <div class="ph" style="--i:1"><div class="sc"><i class="star"></i></div><img class="bz" src="assets/img/iphone-17-pro.png" alt="" draggable="false"></div>
-      <div class="ph" style="--i:2" aria-hidden="true"><div class="sc"></div><img class="bz" src="assets/img/iphone-17-pro.png" alt="" draggable="false"></div>
-      <button class="arr prev" type="button" aria-label="이전, made by seyo.." hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <button class="arr next" type="button" aria-label="다음, Say it, seyo.."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <div class="ph" style="--i:1"><img class="sc" src="assets/img/yeonha-call.webp" width="804" height="1748" alt="보이스 연하장에서 올해한테 전화가 온 화면" draggable="false"><img class="bz" src="assets/img/iphone-17-pro.png" alt="" draggable="false"></div>
+      <div class="ph" style="--i:2"><div class="sc"><i class="star"></i></div><img class="bz" src="assets/img/iphone-17-pro.png" alt="" draggable="false"></div>
+      <div class="ph" style="--i:3" aria-hidden="true"><div class="sc"></div><img class="bz" src="assets/img/iphone-17-pro.png" alt="" draggable="false"></div>
     </div>
+    <button class="arr prev" type="button" aria-label="이전 앱" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="arr next" type="button" aria-label="다음 앱"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
 
     <!-- 마무리 -->
@@ -413,21 +426,19 @@
   }), { rootMargin: '0px 0px -8% 0px' });
   document.querySelectorAll('.rv').forEach(el => seen.observe(el));
 
-  // the showroom in made by seyo..: 0 뉴스 찾아주세요, 1 the next maker's seat
+  // the showroom in made by seyo..: 0 뉴스 찾아주세요, 1 보이스 연하장, 2 the next maker's seat
   {
-    const st = document.getElementById('stage'), last = 1;
-    const picks = document.querySelectorAll('.pick'), [prev, next] = st.querySelectorAll('.arr');
+    const st = document.getElementById('stage'), last = 2;
+    const [prev, next] = document.querySelectorAll('.arr');
     let at = 0, from = null, moved = false;
     const go = to => {
       at = Math.max(0, Math.min(last, to));
       st.style.setProperty('--at', at);
       document.querySelectorAll('.panel').forEach(p => { p.inert = +p.dataset.at !== at; });
       prev.hidden = at === 0; next.hidden = at === last;
-      picks.forEach((b, i) => b.setAttribute('aria-expanded', i === at));
     };
     prev.onclick = () => { go(at - 1); if (prev.hidden) next.focus({ preventScroll: true }); };
     next.onclick = () => { go(at + 1); if (next.hidden) prev.focus({ preventScroll: true }); };
-    picks.forEach((b, i) => { b.onclick = () => go(i); });
     const gap = () => st.querySelector('.ph').offsetHeight * .7;
     st.addEventListener('pointerdown', e => { if (e.button || e.target.closest('a, button')) return; from = e.clientX; moved = false; });
     addEventListener('pointermove', e => {
