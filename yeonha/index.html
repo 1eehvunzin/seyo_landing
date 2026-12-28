@@ -29,6 +29,9 @@
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="preload" href="/assets/fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
+  <!-- Vercel Web Analytics -->
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
   <style>
     /* a silver flip phone on seyo's white. The metal is five renders of one 3D model (phone/*.webp); what is said lives on the green LCD in pixels.
        The phone is laid out once at 360 x 634 and scaled whole (--k, set in the script). */
@@ -104,7 +107,7 @@
 <script>
 const $ = q => document.querySelector(q), app = $('#app'), scr = $('#scr');
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-const track = event => dataLayer.push({ event });                             // counts only: never names or words
+const track = event => gtag('event', event);                             // counts only: never names or words
 const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname), API = LOCAL ? 'http://localhost:8000' : 'https://api-production-3eebbba7.up.railway.app';
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 const KEY = 'seyo-yeonha-2026-3', SOUND = '/yeonha/my-voice', wait = ms => new Promise(r => setTimeout(r, ms));
