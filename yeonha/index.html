@@ -81,6 +81,7 @@
     .mini { position: absolute; left: 82px; top: 68px; width: 196px; height: 108px; } .mini .lcd { left: 9px; top: 9px; width: 178px; height: 90px; border-radius: 16px; align-items: center; justify-content: center; gap: 5px; } .mini b { font-weight: 400; font-size: 30px; line-height: 32px; }
     :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; } .lcd :focus-visible { outline: none; }
     dialog { width: min(400px, 100% - 32px); max-height: 94svh; padding: 16px; border: 0; border-radius: 28px; background: #fff; color: inherit; text-align: center; } dialog::backdrop { background: #1d1d1f8c; } dialog img { display: block; height: min(62svh, 620px); max-width: 100%; margin: 0 auto 14px; border-radius: 14px; box-shadow: 0 0 0 1px #0001; -webkit-touch-callout: default; } dialog button { width: 100%; min-height: 52px; border-radius: 99px; font-weight: 600; } dialog .do { background: var(--ink); color: #fff; }
+    #ok { padding: 28px 24px 16px; text-align: left; } #ok h2 { margin: 0 0 14px; font-size: 23px; font-weight: 700; line-height: 1.35; letter-spacing: -.045em; } #ok p { font-size: 16px; } #ok dl { margin: 18px 0; padding: 16px 0; border: solid #1d1d1f1a; border-width: 1px 0; display: grid; grid-template-columns: auto 1fr; gap: 10px 16px; font-size: 15px; } #ok dt { color: var(--sub); } #ok dd { margin: 0; } #ok a { display: inline-block; padding: 12px 0; color: var(--sub); font-size: 15px; text-underline-offset: 3px; } #ok .do { margin-top: 6px; } @media (max-height: 640px) { #ok { padding: 18px 18px 6px; } #ok h2 { margin-bottom: 8px; font-size: 19px; } #ok p { font-size: 14px; line-height: 1.45; } #ok dl { margin: 10px 0; padding: 10px 0; gap: 5px 12px; font-size: 13.5px; line-height: 1.4; } #ok a { padding: 8px 0; font-size: 14px; } #ok button { min-height: 46px; } }
     @media (prefers-reduced-motion: reduce) { .lid { transition: none; } .shake, .blink, .key.lit { animation: none; } }
   </style>
 </head>
@@ -104,6 +105,14 @@
   </div>
 </main>
 <dialog id="pic" aria-label="연하장 이미지"></dialog>
+<dialog id="ok" aria-labelledby="okt">
+  <h2 id="okt">답을 AI 회사에 보내도<br>괜찮을까요?</h2>
+  <p>올해의 답장과 전화는 AI가 만들어요. 그래서 내가 쓴 내용이 아래 회사로 전달돼요.</p>
+  <dl><dt>보내는 것</dt><dd>내가 고르거나 쓴 답, 이름이나 별명</dd><dt>받는 곳</dt><dd>Anthropic(답장과 대본), Google(목소리). PleumRouter가 중간에서 전달해요</dd><dt>쓰는 이유</dt><dd>답장과 음성 인사를 만들 때만</dd></dl>
+  <p>세요 서버에는 대화를 저장하지 않아요. 동의하지 않으면 연하장을 만들 수 없어요. 만 14세 이상만 쓸 수 있어요.</p>
+  <a href="https://app.sayitseyo.kr/privacy" target="_blank" rel="noopener">개인정보 처리방침</a>
+  <button class="do">동의하고 시작하기</button><button class="no">동의 안 함</button>
+</dialog>
 <script>
 const $ = q => document.querySelector(q), app = $('#app'), scr = $('#scr');
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -139,7 +148,14 @@ function line(c, src, out) {
 }
 
 /* ── the server ── */
+/* nothing written here leaves the phone before a yes: every call to the server waits for it */
+const AGREED = 'seyo-yeonha-ai-ok-1'; let agreed = read(AGREED) === true, asking;
+const agree = () => agreed ? Promise.resolve(true) : asking ||= new Promise(done => {
+  const d = $('#ok'); d.returnValue = ''; d.querySelector('.do').onclick = () => d.close('yes'); d.querySelector('.no').onclick = () => d.close();
+  d.onclose = () => { asking = null; if (d.returnValue === 'yes') keep(AGREED, agreed = true); done(agreed); }; d.showModal();
+});
 async function post(path, body, ms) {
+  if (!await agree()) throw Error('동의해야 이어갈 수 있어요');
   let r; try { r = await fetch(API + '/yeonha/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Device-Id': device }, body: JSON.stringify(body), signal: AbortSignal.timeout(ms) }); } catch { throw Error('통화권을 벗어났어요. 잠시 후 다시 해 주세요'); }
   if (!r.ok) { const d = (await r.json().catch(() => ({}))).detail; throw Error(typeof d === 'string' ? d : '잠깐 끊겼어요. 다시 해 주세요'); } return r.json();
 }
@@ -247,7 +263,7 @@ for (const [k, x, y, w, h, name, cls = ''] of SPOT) { const b = el('button', 'ke
 const fit = () => { const top = $('.head').offsetHeight; document.documentElement.style.setProperty('--k', Math.min((innerWidth - 24) / 360, (app.clientHeight - top - 20) / 634, 1.2).toFixed(4)); }; fit(); addEventListener('resize', () => { if (document.activeElement?.tagName !== 'INPUT') fit(); });
 function hit(k) { wake(); if (k === 'end' && !keys.end) return shut(); press(k); if (k === 'up' || k === 'dn') { if (rows.length) pick((sel + (k === 'up' ? rows.length - 1 : 1)) % rows.length); else { const l = scr.querySelector('.log'); if (l) l.scrollTop += k === 'up' ? -60 : 60; } return; } const n = +k; if (n && rows[n - 1]) { pick(n - 1); return rows[n - 1].go(); } keys[k === 'call' && !('call' in keys) ? 'ok' : k]?.(); }
 document.querySelectorAll('[data-k]').forEach(b => b.onclick = () => hit(b.dataset.k)); [['#lsk', 'L'], ['#csk', 'ok'], ['#rsk', 'R']].forEach(([q, k]) => $(q).onclick = () => hit(k));
-addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' || $('#pic').open || !app.classList.contains('open') || e.ctrlKey || e.metaKey) return; const k = { ArrowUp: 'up', ArrowDown: 'dn', Enter: 'ok' }[e.key] || (PAD.includes(e.key) ? e.key : ''); if (!k || (k === 'ok' && e.target.tagName === 'BUTTON')) return; e.preventDefault(); const b = $(`[data-k="${k}"]`); b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 110); hit(k); });
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' || $('dialog[open]') || !app.classList.contains('open') || e.ctrlKey || e.metaKey) return; const k = { ArrowUp: 'up', ArrowDown: 'dn', Enter: 'ok' }[e.key] || (PAD.includes(e.key) ? e.key : ''); if (!k || (k === 'ok' && e.target.tagName === 'BUTTON')) return; e.preventDefault(); const b = $(`[data-k="${k}"]`); b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 110); hit(k); });
 
 /* ── opening ── */
 const time = () => { const d = new Date(); $('#clk').textContent = `${d.getHours()}:${String(d.getMinutes()).padStart(2, 0)}`; }; time(); setInterval(time, 10000);
@@ -255,9 +271,10 @@ const face = () => { $('.intro h1').innerHTML = me.card ? '올해가 남긴<br>�
 function shut() {                                                             // hangs up, keeps the place, folds the lid
   run++; drop(); document.activeElement?.blur(); face(); fit(); app.classList.remove('open'); $('.base').inert = $('.front').inert = true; $('.cover').inert = false; $('.cover').focus({ preventScroll: true }); setTimeout(() => { tone([140], 0, .05, .1, 'square'); navigator.vibrate?.(20); }, 430);
 }
-$('.shut').onclick = () => { wake(); shut(); }; addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#pic').open && app.classList.contains('open')) shut(); });
+$('.shut').onclick = () => { wake(); shut(); }; addEventListener('keydown', e => { if (e.key === 'Escape' && !$('dialog[open]') && app.classList.contains('open')) shut(); });
 $('.phone').inert = false; $('.base').inert = $('.front').inert = true;
-$('.cover').onclick = () => { wake(); tone([300], 0, .03, .08, 'square'); app.classList.add('open'); $('.base').inert = $('.front').inert = false; $('.cover').inert = true; setTimeout(() => { tone([180], 0, .04, .08, 'square'); if (!me.card) ding(); }, 520); if (me.card) me.heard ? menu() : incoming(); else if (steps() === 6) dial(); else { if (!me.asks) { if (me.talk.at(-1).role === 'user') me.talk.pop(); me.asks = true; } if (steps() === 5 && !me.script) write().catch(() => {}); chat(); } };
+$('.cover').onclick = () => { wake(); tone([300], 0, .03, .08, 'square'); app.classList.add('open'); $('.base').inert = $('.front').inert = false; $('.cover').inert = true; setTimeout(() => { tone([180], 0, .04, .08, 'square'); if (!me.card) ding(); }, 520); if (!me.card && !agreed) return setTimeout(async () => { if (await agree()) begin(); else shut(); }, 900); begin(); };
+const begin = () => { if (me.card) me.heard ? menu() : incoming(); else if (steps() === 6) dial(); else { if (!me.asks) { if (me.talk.at(-1).role === 'user') me.talk.pop(); me.asks = true; } if (steps() === 5 && !me.script) write().catch(() => {}); chat(); } };
 </script>
 </body>
 </html>
